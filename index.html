@@ -74,6 +74,27 @@ h2{margin:0 0 14px;font-size:clamp(21px,2.6vw,26px)}
 .ln.last{box-shadow:inset 0 0 0 2px var(--coral)}
 .badge{font-size:13px;font-weight:700;color:var(--coral);margin-inline-start:6px}
 footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
+.go button.p2{font:700 16px "Noto Naskh Arabic","Source Sans 3",serif;cursor:pointer}
+/* download dialog */
+dialog.dl{border:0;padding:0;border-radius:22px;width:min(560px,94vw);max-height:90vh;background:var(--paper);color:var(--ink);box-shadow:0 24px 60px rgba(10,30,50,.35);opacity:0;transform:translateY(16px) scale(.98);transition:opacity .3s ease,transform .3s ease}
+dialog.dl[open].in{opacity:1;transform:none}
+dialog.dl::backdrop{background:rgba(15,35,55,.45)}
+.dlh{background:var(--hero);color:#fff;padding:18px 22px}
+.dlh h2{margin:0;font-size:22px}.dlh p{margin:4px 0 0;font-size:15px;opacity:.92}
+.dlb{padding:16px 22px;overflow:auto;max-height:52vh}
+.dlrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;cursor:pointer;min-height:48px}
+.dlrow:hover{background:var(--sky)}
+.dlrow input{width:22px;height:22px;accent-color:var(--teal);flex:none}
+.dlrow b{font:700 15px "Source Sans 3",sans-serif;color:var(--teal-d);width:24px;flex:none}
+.dlrow small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.dlrow.off{opacity:.5;cursor:not-allowed}.dlrow.off:hover{background:none}
+.dlrow.all{border:1.5px solid var(--lane);margin-bottom:6px}
+.dlf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 22px 20px;border-top:1.5px solid var(--lane)}
+.dlf .btn{font-family:inherit;cursor:pointer}
+.dl .btn[disabled]{opacity:.45;cursor:not-allowed}
+.dlmsg{flex-basis:100%;font-size:14px;color:var(--mute);margin:0}
+.full{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--sky);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.full span{font-size:14px;color:var(--mute)}
 @media (max-width:560px){.hero h1{padding-top:46px}.ln>button{grid-template-columns:42px 1fr 28px;gap:10px}.ln .nm{width:42px;height:42px;font-size:17px}.body .links{padding-inline-start:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -90,6 +111,14 @@ footer{color:var(--mute);font-size:14px;padding:10px 0 40px}
 <section class="panel"><h2>أدوات ومراجعات</h2><div class="tools" id="tools"></div></section>
 <section class="panel"><h2>الفصول</h2><div class="lanes" id="lanes"></div></section>
 <footer>للدراسة الشخصية فقط. نتائج الاختبارات تُحفظ في متصفح كل جهاز. آخر تحديث: <span id="upd"></span></footer>
+<dialog class="dl" id="dl" aria-labelledby="dlt">
+<div class="dlh"><h2 id="dlt">تنزيل ملفات الفصول</h2><p>اختاري الفصول، وتنزل ملخصاتها في ملف مضغوط واحد بأسمائها الكاملة.</p></div>
+<div class="dlb">
+<div class="full"><button class="btn hw" id="dlfull" type="button" disabled>تنزيل المنهج كاملًا</button><span id="dlfulln"></span></div>
+<label class="dlrow all"><input type="checkbox" id="dlall"><span>كل الفصول الجاهزة</span></label>
+<div id="dllist"></div></div>
+<div class="dlf"><button class="btn quiz" id="dlgo" type="button" disabled>تنزيل المحدد</button><button class="btn" id="dlx" type="button">إغلاق</button><p class="dlmsg" id="dlmsg" aria-live="polite"></p></div>
+</dialog>
 </div></main>
 <script>
 // theme: device setting by default, the reader's choice is remembered on this device
@@ -143,7 +172,7 @@ const CH=[
 const btn=([l,h,k])=>`<a class="btn${k?' '+k:''}" href="${h}">${l}</a>`;
 const ready=CH.filter(c=>c.parts),last=ready[ready.length-1];
 document.getElementById('upd').textContent=UPDATED;
-document.getElementById('go').innerHTML=`<a class="p1" href="#ch${last.n}">تابعي من الفصل ${last.n}</a><a class="p2" href="client-file/index.html">ملف العميل للقياسات</a>`;
+document.getElementById('go').innerHTML=`<a class="p1" href="#ch${last.n}">تابعي من الفصل ${last.n}</a><a class="p2" href="client-file/index.html">ملف العميل للقياسات</a><button class="p2" type="button" id="dlopen">تنزيل ملفات الفصول</button>`;
 document.getElementById('tcount').innerHTML=`<b class="num">${ready.length}</b> من 23 فصلًا جاهزة`;
 document.getElementById('tools').innerHTML=[...TESTS.map(x=>({...x,q:1})),...EXTRAS].map(x=>`<div class="tool${x.q?' q':''}"><h3>${x.t}</h3><p>${x.d}</p><div class="links">${x.links.map(btn).join('')}</div></div>`).join('');
 document.getElementById('lanes').innerHTML=CH.map(c=>{const r=!!c.parts;return `<div class="ln${r?'':' soon'}${c===last?' last open':''}" id="ch${c.n}"><button aria-expanded="${c===last}" ${r?'':'disabled'}><span class="nm">${c.n}</span><h3>${c.t}${c===last?'<span class="badge" style="display:inline">الأحدث</span>':''}<span>${c.e}</span></h3><span class="chev" aria-hidden="true">⌄</span></button>${r?`<div class="body"><div><div class="links">${c.parts.map(btn).join('')}${c.quiz?btn(['اختبار الفصل',c.quiz,'quiz']):''}${(c.extra||[]).map(btn).join('')}</div></div></div>`:''}</div>`}).join('');
@@ -151,4 +180,42 @@ document.querySelectorAll('.ln:not(.soon)>button').forEach(b=>b.onclick=()=>{con
 // one orchestrated moment: the runner glides to the latest chapter
 const pct=ready.length/23*100;
 requestAnimationFrame(()=>setTimeout(()=>{document.getElementById('fill').style.width=`calc(${pct}% - 18px*${pct/100})`;const r=document.getElementById('runner');r.textContent=last.n;r.style.right=`calc(9px + (100% - 18px)*${pct/100})`},250));
+
+// ===== download chapters as one zip (stored, no compression: PDFs are already compressed) =====
+(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+const crc=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=T[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const enc=new TextEncoder(),pad=n=>String(n).padStart(2,'0');
+function zip(files){const parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const f of files){const nm=enc.encode(f.name),c=crc(f.data),h=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,c,4],[18,f.data.length,4],[22,f.data.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,z])=>z==4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+  parts.push(h,nm,f.data);const e=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,c,4],[20,f.data.length,4],[24,f.data.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,z])=>z==4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  cen.push(e,nm);off+=30+nm.length+f.data.length}
+ const cs=cen.reduce((a,x)=>a+x.byteLength,0),end=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,cs,4],[16,off,4]].forEach(([o,v,z])=>z==4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+ return new Blob([...parts,...cen,end],{type:'application/zip'})}
+const dlg=document.getElementById('dl'),list=document.getElementById('dllist'),go=document.getElementById('dlgo'),all=document.getElementById('dlall'),msg=document.getElementById('dlmsg'),full=document.getElementById('dlfull');
+const pdfs=c=>(c.parts||[]).filter(p=>/\.pdf$/i.test(p[1]));
+const safe=s=>s.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+list.innerHTML=CH.map(c=>{const ok=pdfs(c).length>0;return `<label class="dlrow${ok?'':' off'}"><input type="checkbox" value="${c.n}" ${ok?'':'disabled'}><b>${c.n}</b><span>${c.t}<small>${ok?pdfs(c).length+(pdfs(c).length>1?' ملفات':' ملف'):'لم يُجهَّز بعد'}</small></span></label>`}).join('');
+const boxes=[...list.querySelectorAll('input:not([disabled])')];
+const sync=()=>{const n=boxes.filter(b=>b.checked).length;go.disabled=!n;go.textContent=n?`تنزيل المحدد (${n})`:'تنزيل المحدد';all.checked=n==boxes.length;all.indeterminate=n>0&&n<boxes.length};
+boxes.forEach(b=>b.onchange=sync);all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);sync()};
+const readyN=boxes.length;full.disabled=readyN<23;
+document.getElementById('dlfulln').textContent=readyN<23?`يتفعّل عند اكتمال الفصول الـ23، الجاهز الآن ${readyN}`:'كل فصول المنهج في ملف واحد';
+document.getElementById('dlopen').onclick=()=>{dlg.showModal();requestAnimationFrame(()=>dlg.classList.add('in'))};
+const close=()=>{dlg.classList.remove('in');setTimeout(()=>dlg.close(),250)};
+document.getElementById('dlx').onclick=close;dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+async function build(ns,zipName){go.disabled=full.disabled=true;const ch=CH.filter(c=>ns.includes(c.n)),items=[];
+ ch.forEach(c=>pdfs(c).forEach(p=>items.push({folder:ns.length>1?`الفصل ${pad(c.n)} - ${safe(c.t)}/`:'',url:p[1]})));
+ const files=[];try{for(const [i,it] of items.entries()){msg.textContent=`جارٍ تجهيز الملفات: ${i+1} من ${items.length}`;
+  const r=await fetch(encodeURI(it.url));if(!r.ok)throw it.url;files.push({name:it.folder+decodeURIComponent(it.url.split('/').pop()),data:new Uint8Array(await r.arrayBuffer())})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=zipName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  msg.textContent=`تم التنزيل: ${zipName}`}
+ catch(e){msg.textContent='تعذّر تنزيل أحد الملفات. تأكدي من الاتصال بالإنترنت وحاولي مرة ثانية.'}
+ sync();full.disabled=readyN<23}
+go.onclick=()=>{const ns=boxes.filter(b=>b.checked).map(b=>+b.value),c=CH.find(x=>x.n==ns[0]);
+ build(ns,ns.length==1?`الفصل ${pad(c.n)} - ${safe(c.t)}.zip`:ns.length==readyN&&readyN<23?`ملخصات الفصول ${ns[0]} إلى ${ns[ns.length-1]} - دراسة شهادة المدرب الشخصي.zip`:`ملخصات الفصول ${ns.join('، ')} - دراسة شهادة المدرب الشخصي.zip`)};
+full.onclick=()=>build(CH.map(c=>c.n),'منهج المدرب الشخصي كامل - الملخصات.zip');
+})();
 </script></body></html>
