@@ -11,15 +11,20 @@
 VOICE: a shared shelf of extra reading, quiet and orderly.
 IDEA: every handout sits on the shelf of the chapter it belongs to.
 PICTURE: chapter chips on top, then cards with source, pages and an open button.
-COLOUR and TYPE: the site's muscle red and plate tones; Noto Naskh Arabic (embedded) + Source Sans 3.
+COLOUR and TYPE: the site's track teal and sky tones; Noto Naskh Arabic (embedded) + Source Sans 3.
 LAYOUT: red header, filter row, card grid grouped by chapter.
 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141312);--ink:light-dark(#1d1a19,#efe9e4);--mute:light-dark(#655c57,#b4aaa4);--red:light-dark(#8c2f25,#5a1d17);--plate:light-dark(#f6f2ef,#1f1b19);--line:light-dark(#e2dad5,#3a3431);--yel:#f2c230}
+:root{--bg:#F3F9FD;--card:#fff;--ink:#17324D;--mute:#5A7088;--red:#0B7F71;--plate:#EAF4FA;--line:#D3E5F1;--yel:#FFC83D;--hero:linear-gradient(160deg,#0E9E8C 0%,#0C7FA0 100%)}
+[data-theme=dark]{--bg:#1B2B3C;--card:#22364A;--ink:#EAF3FA;--mute:#A9BDD0;--red:#1AA592;--plate:#2A4258;--line:#2F4A62;--hero:linear-gradient(160deg,#0C6F67 0%,#163F60 100%)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Naskh Arabic","Source Sans 3",serif}
 .en{font-family:"Source Sans 3","Noto Naskh Arabic",sans-serif;direction:ltr;unicode-bidi:isolate}
 .wrap{max-width:980px;margin:0 auto}.band{padding:clamp(20px,4vw,40px) max(5vw,16px)}
-header{background:var(--red);color:#fff}header a{color:#fff}
+header{background:var(--hero);color:#fff;position:relative}header a{color:#fff}
+.card{background:var(--card)}body{transition:background-color .4s,color .4s}
+.theme{position:absolute;top:14px;left:max(4vw,16px);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:600 15px "Noto Naskh Arabic","Source Sans 3",serif;cursor:pointer;z-index:3}.theme svg{width:20px;height:20px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.16);text-decoration:none;font-size:15px}
+@media (max-width:560px){header h1{margin-top:44px}}
 h1{font-size:clamp(28px,5vw,42px);margin:0;line-height:1.2}.lead{margin:10px 0 0;max-width:62ch;opacity:.92}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--plate);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
@@ -34,7 +39,7 @@ h2{font-size:22px;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid 
 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:10px;text-decoration:none;font-size:15.5px;background:var(--plate);color:var(--ink)}a.btn.pri{background:var(--red);color:#fff;font-weight:700}
 .note{font-size:14px;color:var(--mute);border-inline-start:3px solid var(--line);padding-inline-start:10px;margin-top:20px}
 </style></head><body>
-<header class="band"><div class="wrap"><p style="margin:0 0 6px"><a href="../index.html">↩ صفحة الدراسة</a></p>
+<header class="band"><button class="theme" id="theme" type="button"></button><div class="wrap"><p style="margin:0 0 8px"><a class="back" href="../index.html">صفحة الدراسة</a></p>
 <h1>القراءات الإضافية</h1>
 <p class="lead">مراجع خارج المنهج يشاركها المدربون في المحاضرات والزملاء أثناء الدراسة، مرتبة حسب الفصل الذي تفيد فيه. للقراءة والثقافة، وليست من مادة الاختبار.</p></div></header>
 <main class="band"><div class="wrap">
@@ -43,6 +48,13 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;bo
 <p class="note">لإضافة مرجع جديد: أرسليه مع اسمه، ومن شاركه، والفصل الذي يفيد فيه، ويُضاف هنا وفي صفحة الفصل.</p>
 </div></main>
 <script>
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function setTheme(t,save){document.documentElement.dataset.theme=t;const b=document.getElementById('theme');b.innerHTML=t=='dark'?SUN+'الوضع الفاتح':MOON+'الوضع الداكن';if(save)try{localStorage.setItem('theme',t)}catch(e){}}
+let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+document.getElementById('theme').onclick=()=>setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);
+
 // ===== Edit here when a reading is added =====
 // ch: chapter numbers (empty = عامة). by: who shared it. src: the publisher/author written in the file.
 const READ=[
