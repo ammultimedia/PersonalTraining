@@ -823,7 +823,7 @@ function vClients() {
     <div class="clist">${cs.length ? cs.map(c => { const done = FORMS.filter(f => R[f.id].status(fd(c, f.id)) === 2).length; return `<a class="ccard" href="#/c/${c.id}"><b>${esc(c.name)}</b><span>${sexL(c.sex)} · ${esc(c.age || '—')} سنة</span><span class="prog">${FORMS.map(f => `<i class="s${R[f.id].status(fd(c, f.id))}" title="${f.a}">${f.n}</i>`).join('')}</span><small>${done}/8 مكتمل · ${esc(R.parq.verdict(c.f.parq) || 'لم يبدأ PAR-Q+')}</small></a>`; }).join('') : '<p class="muted">لا يوجد عملاء بعد.</p>'}</div>
     <div class="row"><button class="btn" id="expAll">⬇ تصدير كل العملاء</button><label class="btn">⬆ استيراد ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`;
   $('#newc').onsubmit = e => { e.preventDefault(); const fdt = new FormData(e.target); const c = { id: uid(), name: fdt.get('name').trim(), sex: fdt.get('sex'), age: fdt.get('age'), created: today(), f: {}, a: [{ id: uid(), date: today(), body: {}, cardio: {} }] }; S.clients.unshift(c); save(1); location.hash = '#/c/' + c.id; };
-  $('#expAll').onclick = () => dl(`clients-${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
+  $('#expAll').onclick = () => dl(`ملف العميل - كل العملاء - ${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
   $('#imp').onchange = e => importFile(e.target.files[0]);
 }
 function fd(c, id) { if (id === 'body' || id === 'cardio') { const a = cur(c); return a && a[id]; } return c.f && c.f[id]; }
@@ -852,7 +852,7 @@ function vClient(c) {
     <div class="row"><button class="btn pri" id="pall">🖨 طباعة ملف العميل كاملًا</button><button class="btn" id="exp1">⬇ تصدير ملف العميل</button><button class="btn danger" id="del">حذف العميل</button></div></section>
     <div id="printall" class="printonly"></div>`;
   bind(() => { if (c.weight || c.height) { } });
-  $('#exp1').onclick = () => dl(`client-${c.name.replace(/\s+/g, '_')}-${today()}.json`, { app: 'nasm-client-file', v: 1, client: c });
+  $('#exp1').onclick = () => dl(`ملف العميل - ${fsafe(c.name)} - ${today()}.json`, { app: 'nasm-client-file', v: 1, client: c });
   $('#del').onclick = () => { if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع. (صدّري الملف أولًا إذا تحتاجينه)`)) { S.clients = S.clients.filter(x => x !== c); save(1); location.hash = '#/'; } };
   $('#pall').onclick = () => printAll(c);
 }
@@ -871,6 +871,7 @@ function vForm(c, id) {
   nav('clients');
   const i = FORMS.findIndex(f => f.id === id), f = FORMS[i];
   const a = cur(c), isA = id === 'body' || id === 'cardio';
+  PNAME = `ملف العميل - ${c.name} - ${f.n} ${f.a} - ${isA ? a.date : today()}`;
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
     <nav class="stepper">${FORMS.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
@@ -889,13 +890,14 @@ function printAll(c) {
     <section class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p>${c.consent && c.consent.sig ? `<img class="psig" src="${c.consent.sig}" alt="توقيع">` : ''}<p>التاريخ: ${esc((c.consent && c.consent.date) || '')}</p></section>
     <section class="box"><h3>ملخص</h3><ul>${FORMS.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
     + FORMS.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
-  const w = $('#printall'); w.innerHTML = html;
+  const w = $('#printall'); w.innerHTML = html; PNAME = `ملف العميل - ${c.name} - الملف كامل - ${today()}`;
   ['body', 'cardio'].forEach(id => { CTX = { mode: 'view', c, d: cur(c)[id] || {} }; const el = w.querySelector(`[data-form=${id}]`); if (el) calcIn(el, id); });
   hydrateSigs(w);
   document.body.classList.add('pall'); window.print(); window.onafterprint = () => { document.body.classList.remove('pall'); w.innerHTML = ''; window.onafterprint = null; };
 }
 function calcIn(root, id) { R[id].calc(root); }
 
+const BLANK_FILES = {life:'نموذج فارغ 2 - استبيان حول أسلوب الحياة والتاريخ الصحي',body:'نموذج فارغ 3 - قياس تكوين الجسم',cardio:'نموذج فارغ 4 - تقييم الجهاز القلبي التنفسي',dyn:'نموذج فارغ 5 - تقييم القوام الحركي',stat:'نموذج فارغ 6 - تقييم وضع الجسم من الثبات',plan:'نموذج فارغ 7 - البرنامج السنوي والشهري والأسبوعي',opt:'نموذج فارغ 8 - نظام التدريب الأمثل'};
 function vBlank(id) {
   nav('blank');
   if (!id) {
@@ -904,13 +906,13 @@ function vBlank(id) {
       <p class="muted">PAR-Q+ مقسوم لملفين: الصفحة الأولى (الأسئلة السبعة + الإقرار)، ثم أسئلة المتابعة + التوصيات + الإقرار، لأن من يجيب «لا» على كل أسئلة الصفحة الأولى لا يحتاج الملف الثاني.</p></section>`;
     return;
   }
-  const b = BLANKS.find(x => x.id === id); if (!b) return vBlank();
+  const b = BLANKS.find(x => x.id === id); if (!b) return vBlank(); PNAME = b.file;
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/blank">النماذج الفارغة</a> ‹ ${b.a}</p><div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button><a class="btn" href="blank/${b.file}.pdf" download>⬇ PDF جاهز</a></div></section>${formSheet(null, b.form, 'blank', b.part)}`;
 }
 const BLANKS = [
-  { id: 'parq1', form: 'parq', part: 1, file: '1a-PAR-Q-page1', n: '1أ', a: 'PAR-Q+ 2020: الصفحة الأولى', s: 'الأسئلة السبعة + إقرار المشارك' },
-  { id: 'parq2', form: 'parq', part: 2, file: '1b-PAR-Q-followup', n: '1ب', a: 'PAR-Q+ 2020: أسئلة المتابعة', s: 'الأسئلة 1–10 + التوصيات + الإقرار' },
-  ...FORMS.slice(1).map(f => ({ id: f.id, form: f.id, file: f.n + '-' + f.id, n: f.n, a: f.a, s: f.s }))
+  { id: 'parq1', form: 'parq', part: 1, file: 'نموذج فارغ 1أ - PAR-Q الصفحة الأولى', n: '1أ', a: 'PAR-Q+ 2020: الصفحة الأولى', s: 'الأسئلة السبعة + إقرار المشارك' },
+  { id: 'parq2', form: 'parq', part: 2, file: 'نموذج فارغ 1ب - PAR-Q أسئلة المتابعة', n: '1ب', a: 'PAR-Q+ 2020: أسئلة المتابعة', s: 'الأسئلة 1–10 + التوصيات + الإقرار' },
+  ...FORMS.slice(1).map(f => ({ id: f.id, form: f.id, file: BLANK_FILES[f.id], n: f.n, a: f.a, s: f.s }))
 ];
 
 function vTables(id) {
@@ -922,6 +924,7 @@ function vTables(id) {
     return;
   }
   const list = id === 'all' ? TABLES : TABLES.filter(t => t.id === id);
+  PNAME = id === 'all' ? 'الفصل 11 - الجداول المرجعية - كاملة' : `الفصل 11 - جدول مرجعي - ${list[0] ? list[0].a : ''}`;
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/tables">الجداول المرجعية</a> ‹ ${id === 'all' ? 'كل الجداول' : list[0].a}</p><div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button></div></section>` + list.map(t => tblWrap(t, TB[t.id]())).join('');
 }
 
@@ -937,7 +940,7 @@ function vSettings() {
   bind(() => nav('settings'));
   $('#logo').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 360 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = im.width * k; cv.height = im.height * k; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); tr.logo = cv.toDataURL('image/png'); save(1); vSettings(); }; im.src = r.result; }; r.readAsDataURL(f); };
   const rm = $('#rmlogo'); if (rm) rm.onclick = () => { delete tr.logo; save(1); vSettings(); };
-  $('#expAll2').onclick = () => dl(`client-file-backup-${today()}.json`, { app: 'nasm-client-file', v: 1, trainer: S.trainer, clients: S.clients });
+  $('#expAll2').onclick = () => dl(`ملف العميل - نسخة احتياطية - ${today()}.json`, { app: 'nasm-client-file', v: 1, trainer: S.trainer, clients: S.clients });
   $('#wipe').onclick = () => { if (confirm('حذف كل العملاء والإعدادات من هذا المتصفح نهائيًا؟')) { S = { trainer: {}, clients: [] }; save(1); vSettings(); } };
 }
 
@@ -975,10 +978,15 @@ function hydrateSigs(root) {
   $$('[data-sigclear]', root).forEach(b => b.onclick = () => { set(CTX.d, b.dataset.sigclear, ''); save(1); route(); });
 }
 
+/* ---------- file names for print / save as PDF ---------- */
+let PNAME = '';
+const fsafe = s => String(s || '').replace(/[\\/:*?"<>|®]+/g, ' ').replace(/\s+/g, ' ').trim();
+(() => { let old = ''; addEventListener('beforeprint', () => { if (PNAME) { old = document.title; document.title = fsafe(PNAME); } }); addEventListener('afterprint', () => { if (old) { document.title = old; old = ''; } }); })();
+
 /* ---------- router ---------- */
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); PNAME = '';
   if (p[0] === 'c' && p[1]) { const c = client(p[1]); if (!c) { location.hash = '#/'; return; } c.f = c.f || {}; return p[2] ? vForm(c, p[2]) : vClient(c); }
   if (p[0] === 'blank') return vBlank(p[1]);
   if (p[0] === 'tables') return vTables(p[1]);
