@@ -101,6 +101,31 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 .grp h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:700}
 .grp .links{margin:0;padding:0}
 .muted{color:var(--mute);font-size:14px}
+/* client box + groups */
+.hero{padding-bottom:clamp(54px,6vw,70px)}
+.cfbox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--paper);border-radius:var(--r);padding:16px 22px;margin-bottom:16px;box-shadow:0 10px 30px rgba(23,50,77,.08);border-inline-start:6px solid var(--coral)}
+.cfi{width:54px;height:54px;border-radius:14px;background:color-mix(in srgb,var(--coral) 14%,transparent);color:var(--coral);display:grid;place-items:center;flex:none}.cfi svg{width:30px;height:30px}
+.cft{flex:1 1 260px}.cft h2{margin:0;font-size:21px}.cft p{margin:2px 0 0;color:var(--mute);font-size:14.5px;line-height:1.6}
+.cfbox .links{margin:0}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start;margin-bottom:22px}
+.grpc{background:var(--paper);border-radius:16px;box-shadow:0 6px 20px rgba(23,50,77,.06);overflow:hidden}
+.grpc>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.grpc>button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+.gi{width:42px;height:42px;border-radius:12px;background:var(--gc);position:relative}
+.gi::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:3px solid #fff;border-radius:50%;transition:transform .35s}
+.g2 .gi::after{border-radius:4px}.g3 .gi::after{border-radius:3px 3px 9px 9px}
+.grpc.open .gi::after{transform:rotate(90deg) scale(.85)}
+.g1{--gc:var(--coral)}.g2{--gc:var(--teal)}.g3{--gc:#3B8FD9}
+.gt b{display:block;font-size:18px;line-height:1.35}.gt small{color:var(--mute);font-size:13.5px}
+.gn{min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--sky);color:var(--gc);font-weight:700;font-size:15px}
+.grpc.open .body{grid-template-rows:1fr}
+.grpc ul{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:10px}
+.grpc li{background:var(--sky);border-radius:12px;padding:10px 12px}
+.grpc li b{display:block;font-size:16px;line-height:1.4}.grpc li span{display:block;color:var(--mute);font-size:14px;line-height:1.55}
+.grpc li .links{margin-top:8px}.soonx{font-style:normal;font-size:13px;color:var(--mute)}
+.chs h2{text-align:center;font-size:clamp(24px,3vw,30px)}.chs .note{text-align:center;max-width:62ch;margin-inline:auto}
+.chdl{display:flex;justify-content:center;margin:0 0 16px}.chdl .btn{font-family:inherit;cursor:pointer}
+@media (max-width:820px){.groups{grid-template-columns:1fr}}
 @media (max-width:560px){.grp{padding-inline-start:14px}.hero h1{padding-top:46px}.ln>button{grid-template-columns:42px 1fr 28px;gap:10px}.ln .nm{width:42px;height:42px;font-size:17px}.body .links{padding-inline-start:14px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -114,11 +139,12 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 </div>
 </div></header>
 <main><div class="wrap">
-<section class="panel"><h2>أدوات ومراجعات</h2><div class="tools" id="tools"></div></section>
-<section class="panel"><h2>الفصول</h2><p class="note">كل فصل فيه قسمان: <b>الملخص</b> (ملف PDF للمذاكرة) و<b>الاختبار</b> التدريبي. الموقع لا يحتوي على فصول الكتاب الأصلي؛ ارجعي لنسختك من الكتاب.</p><div class="lanes" id="lanes"></div></section>
+<section class="cfbox" id="cfbox"></section>
+<section class="groups" id="groups"></section>
+<section class="panel chs"><h2>ملخصات الفصول</h2><p class="note">كل فصل فيه <b>الملخص</b> (ملف PDF للمذاكرة) و<b>الاختبار</b> التدريبي. فصول الكتاب الأصلي غير موجودة في الموقع؛ ارجعي لنسختك من الكتاب.</p><div class="chdl"><button class="btn hw" type="button" id="dlopen">تنزيل ملخصات الفصول</button></div><div class="lanes" id="lanes"></div></section>
 <footer>للدراسة الشخصية فقط. نتائج الاختبارات تُحفظ في متصفح كل جهاز. آخر تحديث: <span id="upd"></span></footer>
 <dialog class="dl" id="dl" aria-labelledby="dlt">
-<div class="dlh"><h2 id="dlt">تنزيل ملفات الفصول</h2><p>اختاري الفصول، وتنزل ملخصاتها في ملف مضغوط واحد بأسمائها الكاملة.</p></div>
+<div class="dlh"><h2 id="dlt">تنزيل ملخصات الفصول</h2><p>اختاري الفصول، وتنزل ملخصاتها في ملف مضغوط واحد بأسمائها الكاملة.</p></div>
 <div class="dlb">
 <div class="full"><button class="btn hw" id="dlfull" type="button" disabled>تنزيل المنهج كاملًا</button><span id="dlfulln"></span></div>
 <label class="dlrow all"><input type="checkbox" id="dlall"><span>كل الفصول الجاهزة</span></label>
@@ -136,18 +162,23 @@ setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'ligh
 document.getElementById('theme').onclick=()=>setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);
 // ===== Edit here when a chapter is added =====
 const UPDATED='29 نوفمبر 2026';
-const EXTRAS=[
- {t:'ملف العميل للقياسات',d:'نماذج التقييم الثمانية بالتسلسل مع الحسابات التلقائية، والتوقيع والطباعة بشعار المدرب، والنماذج الفارغة والجداول المرجعية (الفصل 11)',links:[['افتحي ملف العميل','client-file/index.html','hw'],['النماذج الفارغة','client-file/index.html#/blank'],['الجداول المرجعية','client-file/index.html#/tables']]},
- {t:'القراءات الإضافية',d:'مراجع خارج المنهج من المدربين والزملاء، مرتبة حسب الفصل',links:[['افتحي المكتبة','readings/index.html']]},
- {t:'مراجعة سريعة: الفصلان 5 و6',d:'جداول مختصرة لأهم النقاط',links:[['اطّلعي هنا','extras/review-ch5-6.html'],['تنزيل PDF','extras/مراجعة سريعة - الفصلان 5 و6.pdf']]},
- {t:'أرقام المنهج',d:'كل الأرقام المهمة في الفصول 1 إلى 7',links:[['تنزيل PDF','extras/أرقام المنهج - الفصول 1 إلى 7.pdf']]},
- {t:'ملخص الجهاز العضلي',d:'61 عضلة ووظائفها، مع جدول التصحيحات',links:[['اطّلعي هنا','extras/muscles-summary.html'],['تنزيل PDF','extras/ملخص الجهاز العضلي.pdf']]},
- {t:'أهم 15 عضلة في المنهج',d:'مرتبة حسب عدد مرات ذكرها',links:[['تنزيل PDF','extras/أهم 15 عضلة في المنهج.pdf']]},
-];
+// Client measurement system (wide box at the top)
+const CLIENT={t:'ملف العميل للقياسات',d:'نماذج التقييم الثمانية بالتسلسل مع الحسابات التلقائية، والتوقيع والطباعة بشعار المدرب، والنماذج الفارغة والجداول المرجعية (الفصل 11)',links:[['افتحي ملف العميل','client-file/index.html','hw'],['النماذج الفارغة','client-file/index.html#/blank'],['الجداول المرجعية','client-file/index.html#/tables']]};
+// Tests: one line per test
 const TESTS=[
  {t:'اختبار الجهاز العضلي',d:'أسئلة بالصور على العضلات ووظائفها، ويمكن اختيار مجموعة أو أهم 15 عضلة',links:[['ابدئي الاختبار','extras/muscles-quiz.html','quiz']]},
  {t:'واجب مستويات الحركة',d:'23 تمريناً بالصور من واجب الأكاديمية (الفصل 7)',links:[['ابدئي الاختبار','extras/planes-homework.html','hw']]},
+ {t:'اختبار القياس',d:'تفاصيله تُضاف قريبًا',links:[]}
 ];
+// Shortcuts: numbers and quick reviews
+const SHORTS=[
+ {t:'مراجعة سريعة: الفصلان 5 و6',d:'جداول مختصرة لأهم النقاط',links:[['اطّلعي هنا','extras/review-ch5-6.html'],['تنزيل PDF','extras/مراجعة سريعة - الفصلان 5 و6.pdf']]},
+ {t:'أرقام المنهج',d:'كل الأرقام المهمة في الفصول 1 إلى 7',links:[['تنزيل PDF','extras/أرقام المنهج - الفصول 1 إلى 7.pdf']]},
+ {t:'ملخص الجهاز العضلي',d:'61 عضلة ووظائفها، مع جدول التصحيحات',links:[['اطّلعي هنا','extras/muscles-summary.html'],['تنزيل PDF','extras/ملخص الجهاز العضلي.pdf']]},
+ {t:'أهم 15 عضلة في المنهج',d:'مرتبة حسب عدد مرات ذكرها',links:[['تنزيل PDF','extras/أهم 15 عضلة في المنهج.pdf']]}
+];
+// Readings library
+const READINGS={t:'القراءات الإضافية',d:'مراجع خارج المنهج من المدربين والزملاء، مرتبة حسب الفصل',links:[['افتحي المكتبة','readings/index.html']]};
 const CH=[
  {n:1,t:'الحالة المعاصرة للصحة واللياقة البدنية',e:'The Modern State of Health and Fitness',parts:[['ملخص الفصل','ch01/الفصل 01 - الحالة المعاصرة للصحة واللياقة البدنية - ملخص.pdf']],quiz:'ch01/quiz.html'},
  {n:2,t:'مهنة التدريب الشخصي',e:'The Personal Training Profession',parts:[['ملخص الفصل','ch02/الفصل 02 - مهنة التدريب الشخصي - ملخص.pdf']],quiz:'ch02/quiz.html'},
@@ -178,9 +209,13 @@ const CH=[
 const btn=([l,h,k])=>`<a class="btn${k?' '+k:''}" href="${h}">${l}</a>`;
 const ready=CH.filter(c=>c.parts),last=ready[ready.length-1];
 document.getElementById('upd').textContent=UPDATED;
-document.getElementById('go').innerHTML=`<a class="p1" href="#ch${last.n}">تابعي من الفصل ${last.n}</a><a class="p2" href="client-file/index.html">ملف العميل للقياسات</a><button class="p2" type="button" id="dlopen">تنزيل ملفات الفصول</button>`;
+document.getElementById('go').innerHTML=`<a class="p1" href="#ch${last.n}">تابعي من الفصل ${last.n}</a>`;
 document.getElementById('tcount').innerHTML=`<b class="num">${ready.length}</b> من 23 فصلًا جاهزة`;
-document.getElementById('tools').innerHTML=[...TESTS.map(x=>({...x,q:1})),...EXTRAS].map(x=>`<div class="tool${x.q?' q':''}"><h3>${x.t}</h3><p>${x.d}</p><div class="links">${x.links.map(btn).join('')}</div></div>`).join('');
+document.getElementById('cfbox').innerHTML=`<div class="cfi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg></div><div class="cft"><h2>${CLIENT.t}</h2><p>${CLIENT.d}</p></div><div class="links">${CLIENT.links.map(btn).join('')}</div>`;
+const item=x=>`<li><b>${x.t}</b><span>${x.d}</span>${x.links.length?`<div class="links">${x.links.map(btn).join('')}</div>`:'<em class="soonx">قريبًا</em>'}</li>`;
+const G=[['الاختبارات','g1',TESTS,'اختبارات تفاعلية بالصور'],['الاختصارات','g2',SHORTS,'الأرقام والمراجعات السريعة'],['القراءات الإضافية','g3',[READINGS],'مكتبة مراجع خارج المنهج']];
+document.getElementById('groups').innerHTML=G.map(([t,k,a,d])=>`<div class="grpc ${k}"><button type="button" aria-expanded="false"><span class="gi"></span><span class="gt"><b>${t}</b><small>${d}</small></span><span class="gn num">${a.length}</span></button><div class="body"><div><ul>${a.map(item).join('')}</ul></div></div></div>`).join('');
+document.querySelectorAll('.grpc>button').forEach(b=>b.onclick=()=>{const g=b.parentElement;g.classList.toggle('open');b.setAttribute('aria-expanded',g.classList.contains('open'))});
 document.getElementById('lanes').innerHTML=CH.map(c=>{const r=!!c.parts;return `<div class="ln${r?'':' soon'}${c===last?' last open':''}" id="ch${c.n}"><button aria-expanded="${c===last}" ${r?'':'disabled'}><span class="nm">${c.n}</span><h3>${c.t}${c===last?'<span class="badge" style="display:inline">الأحدث</span>':''}<span>${c.e}</span></h3><span class="chev" aria-hidden="true">⌄</span></button>${r?`<div class="body"><div><div class="grp"><div><h4>الملخص</h4><div class="links">${c.parts.map(btn).join('')}</div></div><div><h4>الاختبار</h4><div class="links">${c.quiz?btn(['اختبار الفصل',c.quiz,'quiz']):'<span class="muted">يُضاف قريبًا</span>'}</div></div>${(c.extra||[]).length?`<div><h4>إضافات</h4><div class="links">${c.extra.map(btn).join('')}</div></div>`:''}</div></div></div>`:''}</div>`}).join('');
 document.querySelectorAll('.ln:not(.soon)>button').forEach(b=>b.onclick=()=>{const l=b.parentElement;l.classList.toggle('open');b.setAttribute('aria-expanded',l.classList.contains('open'))});
 // one orchestrated moment: the runner glides to the latest chapter
