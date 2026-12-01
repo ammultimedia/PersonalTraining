@@ -134,6 +134,7 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 .chdl{display:flex;justify-content:center;margin:0 0 16px}.chdl .btn{font-family:inherit;cursor:pointer}
 @media (max-width:820px){.gtabs{grid-template-columns:1fr}}
 @media (max-width:560px){.grp{padding-inline-start:14px}.hero h1{padding-top:46px}.ln>button{grid-template-columns:42px 1fr 28px;gap:10px}.ln .nm{width:42px;height:42px;font-size:17px}.body .links{padding-inline-start:14px}}
+.finbox{border-inline-start-color:var(--teal);margin-top:16px}.finbox .cfi{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="hero"><button class="theme" id="theme" type="button"></button><div class="wrap">
@@ -149,6 +150,7 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 <section class="cfbox" id="cfbox"></section>
 <section class="groups" id="groups"></section>
 <section class="panel chs"><h2>ملخصات الفصول</h2><p class="note">كل فصل فيه <b>الملخص</b> (ملف PDF للمذاكرة) و<b>الاختبار</b> التدريبي. فصول الكتاب الأصلي غير موجودة في الموقع؛ ارجعي لنسختك من الكتاب.</p><div class="chdl"><button class="btn hw" type="button" id="dlopen">تنزيل ملخصات الفصول</button></div><div class="lanes" id="lanes"></div></section>
+<section class="cfbox finbox" id="finbox"><div class="cfi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg></div><div class="cft"><h2>الاختبار النهائي: خط النهاية</h2><p>بعد الفصول: دليل الدراسة الرسمي من NASM مرتبًا بالعربية حسب مجالات الاختبار الستة، مع بطاقات مراجعة واختبار تجريبي من 120 سؤالًا بأوزان الاختبار.</p></div><div class="links"><a class="btn quiz" href="final/index.html">افتحي الدليل والاختبار</a><a class="btn" href="final/دليل الاختبار النهائي - المجالات والفصول.pdf" download>نسخة الطباعة PDF</a></div></section>
 <footer>للدراسة الشخصية فقط. نتائج الاختبارات تُحفظ في متصفح كل جهاز. آخر تحديث: <span id="upd"></span></footer>
 <dialog class="dl" id="dl" aria-labelledby="dlt">
 <div class="dlh"><h2 id="dlt">تنزيل ملخصات الفصول</h2><p>اختاري الفصول، وتنزل ملخصاتها في ملف مضغوط واحد بأسمائها الكاملة.</p></div>
