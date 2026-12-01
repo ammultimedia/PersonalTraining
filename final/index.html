@@ -127,7 +127,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const fmt=s=>esc(s).replace(/★/g,STAR).replace(/←/g,ARR);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const SRC={guide:'دليل الدراسة',qiyas:'اختبار القياس',book:'بنك كتاب الإعداد'};
+const SRC={guide:'دليل الدراسة',qiyas:'اختبار القياس',book:'أسئلة كتاب Fitness Expert Academy'};
 const SCOPE={in:'داخل المنهج',near:'قريب من المنهج',out:'خارج المنهج'};
 const CH={};G.forEach(d=>d.ch.forEach(c=>CH[c.n]={...c,d:d.n}));
 // theme
@@ -176,7 +176,7 @@ chips(document.getElementById('fdom'),[['all','كل المجالات'],...DOMS],
 // ---------- quiz ----------
 const MODES=[['full','اختبار كامل: 120 سؤالًا بأوزان الاختبار (ساعتان)'],['30','30 سؤالًا'],['50','50 سؤالًا'],['100','100 سؤال'],['all','كل الأسئلة المتاحة']];
 let xMode=new Set(['full']),xDom=new Set([1,2,3,4,5,6]),xSrc=new Set(['guide','qiyas'].concat(HASBOOK?['book']:[]));
-const SRCS=[['guide','أسئلة دليل الدراسة'],['qiyas','أسئلة اختبار القياس']].concat(HASBOOK?[['book','بنك كتاب الإعداد (على جهازك فقط)']]:[]);
+const SRCS=[['guide','أسئلة دليل الدراسة'],['qiyas','أسئلة اختبار القياس']].concat(HASBOOK?[['book','أسئلة كتاب Fitness Expert Academy (على جهازك فقط)']]:[]);
 const srcOK=q=>xSrc.has(q.src)&&(!document.getElementById('xIn').checked||q.scope=='in');
 function pool(){return Q.filter(q=>srcOK(q)&&(xDom.has(q.d)))}
 function avail(){const p=pool();const by={};p.forEach(q=>by[q.d]=(by[q.d]||0)+1);document.getElementById('xavail').textContent=`المتاح: ${p.length} سؤالًا (`+[1,2,3,4,5,6].filter(d=>xDom.has(d)).map(d=>`المجال ${d}: ${by[d]||0}`).join('، ')+')'}

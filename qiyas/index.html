@@ -128,7 +128,7 @@ function chipRow(name,opts,cur,multi){return `<div class="chips" data-k="${name}
 function filtersHTML(f,withN){
  const cnt=t=>BANK.filter(x=>x.top==t).length;
  return `${withN?`<div class="row"><b>عدد الأسئلة</b><div class="chips" data-k="n">${[30,50,100].map(v=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${f.n==v}">${v}</button>`).join('')}<input class="custom num" type="number" min="5" max="2000" inputmode="numeric" placeholder="عدد آخر" aria-label="عدد آخر" id="ncustom"></div></div>`:''}
- ${HASBOOK?`<div class="row"><b>المصدر</b>${chipRow('src',[['all','الكل'],['qiyas','أسئلة اختبارات قياس'],['book','كتاب الإعداد']],f.src)}</div>`:''}
+ ${HASBOOK?`<div class="row"><b>المصدر</b>${chipRow('src',[['all','الكل'],['qiyas','أسئلة اختبارات قياس'],['book','كتاب Fitness Expert Academy']],f.src)}</div>`:''}
  <div class="row"><b>علاقة السؤال بكتاب NASM</b>${chipRow('scope',[['all','الكل'],['in','ضمن المنهج'],['out','خارج المنهج']],f.scope)}</div>
  <div class="row"><b>المواضيع <small style="font-weight:400">(بدون اختيار = كل المواضيع)</small></b><div class="chips" data-k="tops">${Object.keys(TOP).filter(t=>BANK.some(x=>x.top==t)).map(t=>`<button type="button" class="chip" data-v="${t}" aria-pressed="${f.tops.has(t)}">${TOP[t]}<small>${cnt(t)}</small></button>`).join('')}</div></div>
  ${HASBOOK?`<div class="row"><b>لغة العرض</b>${chipRow('lang',[['ar','العربي إن وُجد'],['en','الإنجليزي الأصلي']],f.lang)}</div>`:''}
