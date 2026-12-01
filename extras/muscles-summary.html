@@ -118,7 +118,7 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 .unit{break-before:page;page-break-before:always}
 h2,h3{break-after:avoid;page-break-after:avoid}
 }
-</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#8c2f25;color:#fff;text-decoration:none;font:700 15px system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)">⌂ الرئيسية</a>
+</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#8c2f25;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a>
 <header class="hero band"><div class="wrap">
 <p class="kick">شهادة المدرب الشخصي · ملحق</p>
 <h1>ملخص الجهاز العضلي<span dir="ltr">Muscular System — study summary</span></h1>
@@ -483,4 +483,10 @@ h2,h3{break-after:avoid;page-break-after:avoid}
 </ul></div></section>
 </main>
 <footer class="band"><div class="wrap"><p>المصدر: ملف «MUSCULAR SYSTEM SIMPLIFIED» من أكاديمية Motion، مع مراجعة الكتاب العربي (الفصول 7 و12 و14) والكتاب الإنجليزي NASM-CPT 7.</p></div></footer>
+<script>/*LTR-RANGES*/(function(){var R=/(^|[^\w.–\-])(\d+(?:[.,:]\d+)*%?\s*[–\-\/]\s*\d+(?:[.,:]\d+)*%?)(?![\w%]|\s*[–\-]\s*\d)/g,B=/[–\-]\s*$/;
+function skip(p){return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(p.nodeName)||(p.closest&&p.closest('[dir=ltr],svg,[contenteditable],.noltr'))}
+function fix(root){if(!root||skip(root.nodeType==1?root:root.parentNode))return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){if(skip(n.parentNode))return 2;R.lastIndex=0;return R.test(n.data)?1:2}}),a=[],n;while(n=w.nextNode())a.push(n);
+a.forEach(function(t){var s=t.data,f=document.createDocumentFragment(),i=0,m,hit=0;R.lastIndex=0;while(m=R.exec(s)){var st=m.index+m[1].length;if(B.test(s.slice(0,st)))continue;f.appendChild(document.createTextNode(s.slice(i,st)));var sp=document.createElement('span');sp.dir='ltr';sp.style.whiteSpace='nowrap';sp.textContent=m[2];f.appendChild(sp);i=st+m[2].length;hit=1}if(!hit)return;f.appendChild(document.createTextNode(s.slice(i)));t.parentNode.replaceChild(f,t)})}
+function go(){fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){fix(x.nodeType==1?x:x.parentNode)});if(m.type=='characterData')fix(m.target.parentNode)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go()})();</script>
 </body></html>

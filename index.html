@@ -269,4 +269,10 @@ go.onclick=()=>{const ns=boxes.filter(b=>b.checked).map(b=>+b.value),c=CH.find(x
  build(ns,ns.length==1?`الفصل ${pad(c.n)} - ${safe(c.t)}.zip`:ns.length==readyN&&readyN<23?`ملخصات الفصول ${ns[0]} إلى ${ns[ns.length-1]} - دراسة شهادة المدرب الشخصي.zip`:`ملخصات الفصول ${ns.join('، ')} - دراسة شهادة المدرب الشخصي.zip`)};
 full.onclick=()=>build(CH.map(c=>c.n),'منهج المدرب الشخصي كامل - الملخصات.zip');
 })();
-</script></body></html>
+</script><script>/*LTR-RANGES*/(function(){var R=/(^|[^\w.–\-])(\d+(?:[.,:]\d+)*%?\s*[–\-\/]\s*\d+(?:[.,:]\d+)*%?)(?![\w%]|\s*[–\-]\s*\d)/g,B=/[–\-]\s*$/;
+function skip(p){return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(p.nodeName)||(p.closest&&p.closest('[dir=ltr],svg,[contenteditable],.noltr'))}
+function fix(root){if(!root||skip(root.nodeType==1?root:root.parentNode))return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){if(skip(n.parentNode))return 2;R.lastIndex=0;return R.test(n.data)?1:2}}),a=[],n;while(n=w.nextNode())a.push(n);
+a.forEach(function(t){var s=t.data,f=document.createDocumentFragment(),i=0,m,hit=0;R.lastIndex=0;while(m=R.exec(s)){var st=m.index+m[1].length;if(B.test(s.slice(0,st)))continue;f.appendChild(document.createTextNode(s.slice(i,st)));var sp=document.createElement('span');sp.dir='ltr';sp.style.whiteSpace='nowrap';sp.textContent=m[2];f.appendChild(sp);i=st+m[2].length;hit=1}if(!hit)return;f.appendChild(document.createTextNode(s.slice(i)));t.parentNode.replaceChild(f,t)})}
+function go(){fix(document.body);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){fix(x.nodeType==1?x:x.parentNode)});if(m.type=='characterData')fix(m.target.parentNode)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',go);else go()})();</script>
+</body></html>
