@@ -170,7 +170,7 @@ let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
 setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
 document.getElementById('theme').onclick=()=>setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark',1);
 // ===== Edit here when a chapter is added =====
-const UPDATED='1 ديسمبر 2026';
+const UPDATED='2 ديسمبر 2026';
 // Client measurement system (wide box at the top)
 const CLIENT={t:'ملف العميل للقياسات',d:'نماذج التقييم الثمانية بالتسلسل مع الحسابات التلقائية، والتوقيع والطباعة بشعار المدرب، والنماذج الفارغة والجداول المرجعية (الفصل 11)',links:[['افتحي ملف العميل','client-file/index.html','hw'],['النماذج الفارغة','client-file/index.html#/blank'],['الجداول المرجعية','client-file/index.html#/tables']]};
 // Tests: one line per test
