@@ -84,7 +84,7 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
 .bp{display:inline-flex;align-items:center;gap:6px}
 .f[style*="width"]{display:inline-block}
 .ft{width:100%;border-collapse:collapse;margin:6px 0;font-size:14.5px}.ft th{background:var(--blue);color:#fff;text-align:start;padding:6px 8px;font-weight:700}.ft td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
-.ft tr:nth-child(even) td{background:#F6FAFD}.ft td .f{min-height:34px;padding:3px 6px}.ft tr.off td{opacity:.45}.ft tr.sum td{background:#E4F0F7;font-weight:700}
+.ft tr:nth-child(even) td{background:#F6FAFD}.ft td .f{min-height:34px;padding:3px 6px}.ft tr.off td{opacity:.45}.ft.lrt .sd{display:block;font-size:.78em;font-weight:700;color:var(--blue);line-height:1.2;margin-bottom:2px}.ft.lrt thead th[colspan]{text-align:center}.ft.lrt{table-layout:fixed}.ft.lrt td{text-align:center}.ft.lrt td:first-child{text-align:start}.ft tr.sum td{background:#E4F0F7;font-weight:700}
 .ft.grid td.c{text-align:center;padding:2px}.ft.sm{font-size:12px}.ft.sm th.v{writing-mode:vertical-rl;padding:4px 2px;font-size:11px;height:70px}.ft.opt tr.sec td{background:#CFE6EF;font-weight:700}
 .dwt td{text-align:center;font-size:13px;padding:2px 4px}
 .sx{overflow-x:auto}
@@ -125,7 +125,7 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
   .box{padding:6px 10px;margin:6px 0}.box:has(.ft),.box:has(.qs){break-inside:auto}.ft tr{break-inside:avoid}textarea.f{min-height:30px}.qs>li{break-inside:avoid}
   .ft th{background:#DCEBF4!important;color:#000;padding:3px 6px}
   .ft td{padding:2px 5px}.ft td .f{min-height:18px;padding:0 2px}td .cb{min-height:0}.ft.grid td.c{padding:0}.ft.sm th.v{height:46px;font-size:9px}.ft.grid td.c input{width:11px;height:11px}.ft.grid td{line-height:1.1}.sheet.land .box{padding:3px 8px;margin:3px 0}
-  .ft td small{display:none}.sh{margin-bottom:6px;padding-bottom:6px}.qs>li{padding:4px 0}
+  .ft td small{display:none}.ft.circ td{padding:0 5px;line-height:1.25}.ft.circ td .f{min-height:13px}.ft.circb td{padding:1px 5px}.ft.circb td .f{min-height:17px}.sh{margin-bottom:6px;padding-bottom:6px}.qs>li{padding:4px 0}
   .sig{height:70px;border-style:solid}
   .tip{display:none}
   .rbar span.on{outline-width:2px}
@@ -283,10 +283,10 @@ const CIRC = [ // order and wording as in Table 11-5 (English & Arabic book)
   {id:'neck', a:'الرقبة', d:'تحت الحنجرة مباشرة (تفاحة آدم للرجال)'},
   {id:'chest', a:'الصدر', d:'عبر أعرض جزء من الصدر'},
   {id:'waist', a:'الخصر', d:'أضيق نقطة للخصر، تحت القفص الصدري وفوق عظام الحوض مباشرة؛ أو عند السرة'},
-  {id:'hips', a:'الوركان', d:'القدمان معًا، أكبر محيط لمنطقة الأرداف'},
-  {id:'thigh', a:'الفخذ', d:'واقفًا، الرجلان متباعدتان 10 سم، أكبر محيط تحت الطية الألوية'},
-  {id:'calf', a:'الربلة', d:'الجزء الأكثر امتلاءً بين الكاحل والركبة'},
-  {id:'arm', a:'الذراع (العضلة ذات الرأسين)', d:'الجزء الأكثر امتلاءً عند منتصف المسافة بين الكتف والمرفق'}
+  {id:'hips', a:'الوركان (الحوض)', d:'القدمان معًا، أكبر محيط لمنطقة الأرداف'},
+  {lr:1, id:'thigh', a:'الفخذ', d:'واقفًا، الرجلان متباعدتان 10 سم، أكبر محيط تحت الطية الألوية'},
+  {lr:1, id:'calf', a:'الربلة', d:'الجزء الأكثر امتلاءً بين الكاحل والركبة'},
+  {lr:1, id:'arm', a:'الذراع (العضلة ذات الرأسين)', d:'الجزء الأكثر امتلاءً عند منتصف المسافة بين الكتف والمرفق'}
 ];
 const CIRC_FN = 'نموذج الأكاديمية يكتب أول موقعين «الوسط» و«الخصر»، ويكتب «نسبة الخصر إلى الورك». في الكتاب (الجدول 11-5): الخصر والوركان، و«نسبة الخصر إلى الحوض» (WHR).';
 const SKF = [ // Table 11-6
@@ -634,14 +634,15 @@ R.body = {
       <span>مؤشر كتلة الجسم (BMI): ${out('bmi')}</span><span>${out('bmic')}</span></div>
       ${bl ? '' : `<p class="muted np">الجنس: <b>${c.sex === 'f' ? 'أنثى' : c.sex === 'm' ? 'ذكر' : '—'}</b> · العمر: <b>${esc(c.age || '—')}</b> (من بيانات العميل؛ تُستخدم في التصنيف والمعادلات).</p>`}
       <p class="tip np">BMI = الوزن (كجم) ÷ [الطول (م)]². أقل خطر 22–24.9. لا يفرّق بين الدهون والكتلة الخالية من الدهون (الجدول 11-2).</p></section>
-      <section class="box"><h3>قياس محيط الجسم (سم)</h3><table class="ft"><thead><tr><th>الموقع</th><th>القياس 1</th><th>القياس 2</th><th>المتوسط</th></tr></thead><tbody>
-      ${CIRC.map(s => `<tr><td><b>${s.a}</b><small>${s.d}</small></td><td>${inp('c.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td>${inp('c.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td>${out('ca_' + s.id)}</td></tr>`).join('')}
+      <section class="box"><h3>قياس محيط الجسم (سم)</h3><table class="ft lrt ${bl ? 'circb' : 'circ'}"><colgroup><col style="width:28%">${'<col style="width:12%">'.repeat(6)}</colgroup><thead><tr><th rowspan="2">الموقع</th><th colspan="2">القياس 1</th><th colspan="2">القياس 2</th><th colspan="2">المتوسط</th></tr></thead><tbody>
+      ${CIRC.map(s => { const sd = k => `<span class="sd">${k.endsWith('_r') ? 'الأيمن' : 'الأيسر'}</span>`, cell = (k, n, al) => `<td>${sd(k)}${inp('c.' + k + '.' + n, { t: 'num', al })}</td>`;
+        return s.lr ? `<tr><td><b>${s.a}</b><small>${s.d}</small></td>${cell(s.id + '_r', 1, s.a + ' الأيمن 1')}${cell(s.id + '_l', 1, s.a + ' الأيسر 1')}${cell(s.id + '_r', 2, s.a + ' الأيمن 2')}${cell(s.id + '_l', 2, s.a + ' الأيسر 2')}<td>${sd('_r')}${out('ca_' + s.id + '_r')}</td><td>${sd('_l')}${out('ca_' + s.id + '_l')}</td></tr>`
+          : `<tr><td><b>${s.a}</b><small>${s.d}</small></td><td colspan="2">${inp('c.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td colspan="2">${inp('c.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td colspan="2">${out('ca_' + s.id)}</td></tr>`; }).join('')}
       </tbody></table>
-      <div class="grid2"><span>خطر محيط الخصر (الجدول 11-3): ${out('wr')}</span><span>نسبة الخصر إلى الحوض (WHR) = الخصر ÷ الوركان: ${out('whr')} ${out('whrc')}</span></div>
-      ${fn(CIRC_FN)}</section>
+      <div class="grid2"><span>خطر محيط الخصر (الجدول 11-3): ${out('wr')}</span><span>نسبة الخصر إلى الحوض (WHR) = الخصر ÷ الوركان (الحوض): ${out('whr')} ${out('whrc')}</span></div></section>
       <section class="box"><h3>أداة لقياس سمك طيات الجلد (ملم) <span class="en">Skinfold measurements</span></h3>
       <label>البروتوكول: ${choice('proto', Object.entries(PROTO).map(([k, p]) => [k, p.a.replace('بروتوكول ', '')]), { re: 1 })}</label>
-      <table class="ft"><thead><tr><th>الموقع</th><th>القياس 1</th><th>القياس 2</th><th>المتوسط</th></tr></thead><tbody>`;
+      <table class="ft ${bl ? 'circb' : 'circ'}"><thead><tr><th>الموقع</th><th>القياس 1</th><th>القياس 2</th><th>المتوسط</th></tr></thead><tbody>`;
     const pr = PROTO[V('proto')], need = pr && c.sex ? pr[c.sex] : null;
     SKF.forEach(s => { const off = !bl && need && !need.includes(s.id); h += `<tr class="${off ? 'off' : ''}"><td><b>${s.a}</b><small>${s.d}</small></td><td>${inp('s.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td>${inp('s.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td>${off ? '<small>غير مطلوب</small>' : out('sa_' + s.id)}</td></tr>`; });
     h += `<tr class="sum"><td><b>المجموع</b></td><td colspan="2">${bl ? '' : '<small>مجموع متوسطات المواقع المطلوبة</small>'}</td><td>${out('ssum')}</td></tr></tbody></table>
@@ -654,7 +655,7 @@ R.body = {
     const d = CTX.d, c = CTX.c || {}, o = (id, v) => { const e = root.querySelector('#o_' + id); if (e) e.innerHTML = v; };
     const hgt = num(d.h), w = num(d.w), b = w / Math.pow(hgt / 100, 2);
     if (isFinite(b)) { const k = clsBMI(b); o('bmi', `<b>${f2(b)}</b>`); o('bmic', `<span class="pill c${k.c}">${k.k} · خطر ${k.r}</span>`); } else { o('bmi', ''); o('bmic', ''); }
-    const ca = {}; CIRC.forEach(s => { ca[s.id] = avg2(get(d, `c.${s.id}.1`), get(d, `c.${s.id}.2`)); o('ca_' + s.id, f1(ca[s.id])); });
+    const ca = {}; CIRC.forEach(s => (s.lr ? [s.id + '_r', s.id + '_l'] : [s.id]).forEach(k => { ca[k] = avg2(get(d, `c.${k}.1`), get(d, `c.${k}.2`)); o('ca_' + k, f1(ca[k])); }));
     if (isFinite(ca.waist) && c.sex) { const r = T.waist[c.sex].find(x => ca.waist < x[0]); o('wr', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('wr', c.sex ? '' : '<small>حدّدي الجنس</small>');
     const whr = ca.waist / ca.hips;
     if (isFinite(whr)) { o('whr', `<b>${f2(whr)}</b>`); if (c.sex) { const r = T.whr[c.sex].find(x => +whr.toFixed(2) <= x[0]); o('whrc', `<span class="pill c${r[2]}">${r[1]}</span>`); } } else { o('whr', ''); o('whrc', ''); }
