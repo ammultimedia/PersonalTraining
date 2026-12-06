@@ -141,7 +141,7 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
  .sheet[data-form=stat] .ft td{padding:1px 4px}.sheet[data-form=stat] .box{padding:3px 8px;margin:3px 0}
  .sheet[data-form=opt] .sh{margin-bottom:4px}.sheet[data-form=opt] .sf{margin-top:4px}
 }
-.auto{margin-top:12px;border-top:1px dashed #c9d3df;padding-top:8px}.auto h4,.solr h4{margin:4px 0}.solr ul,ul.tl{margin:4px 0;padding-inline-start:18px}.solr li,ul.tl li{margin:2px 0;font-size:.92em}.solo{background:#fff1ec;border-radius:10px;padding:6px 10px}.solu{background:#e9f7f4;border-radius:10px;padding:6px 10px}.solo h4{color:#c2431c}.solu h4{color:#0b7f71}.cbs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.tsec{margin:18px 0 6px;font-size:1.15em;color:var(--blue,#0d3b6b);border-bottom:2px solid currentColor;padding-bottom:3px}.tjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tjump a{background:#eef3f9;border-radius:8px;padding:6px 10px;text-decoration:none}.ormt td,.ormt th{text-align:center;padding:3px 4px}.box h3 small{font-weight:400;color:#5b6472;font-size:.75em}.small{font-size:.85em}
+.auto{margin-top:12px;border-top:1px dashed #c9d3df;padding-top:8px}.auto h4,.solr h4{margin:4px 0}.solr ul,ul.tl{margin:4px 0;padding-inline-start:18px}.solr li,ul.tl li{margin:2px 0;font-size:.92em}.solo{background:#fff1ec;border-radius:10px;padding:6px 10px}.solu{background:#e9f7f4;border-radius:10px;padding:6px 10px}.solo h4{color:#c2431c}.solu h4{color:#0b7f71}.cbs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.tsec{margin:18px 0 6px;font-size:1.15em;color:var(--blue,#0d3b6b);border-bottom:2px solid currentColor;padding-bottom:3px}.tjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tjump button{background:#eef3f9;border:0;border-radius:8px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer;min-height:40px}.tjump button:hover{background:#dde7f3}.tsec{scroll-margin-top:80px}.ormt td,.ormt th{text-align:center;padding:3px 4px}.box h3 small{font-weight:400;color:#5b6472;font-size:.75em}.small{font-size:.85em}
 </style>
 <style media="print" id="landcss"></style>
 </head><body>
@@ -1036,7 +1036,7 @@ function vTests(c) {
   app().innerHTML = `<section class="panel np">${c ? `<p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ الاختبارات</p>` : ''}<h1>الاختبارات${c ? ': ' + esc(c.name) : ''}</h1>
     <p>${c ? `النتائج تُحفظ في ملف العميل ضمن تقييم <b>${esc(a.date)}</b>. الجنس والعمر من بيانات العميل.` : 'أدخلي الأرقام فتظهر النتيجة من جداول الكتاب مباشرة، بدون عميل. لا شيء يُحفظ في هذه الصفحة. لحفظ النتائج افتحي العميل ثم «الاختبارات».'}</p>
     <div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button>${c ? `<a class="btn" href="#/c/${c.id}">→ ملف العميل</a>` : ''}</div>
-    <nav class="tjump"><a href="#t11">الفصل 11: الصحة واللياقة</a><a href="#t12p">الفصل 12: القوام والحركة</a><a href="#t12x">الفصل 12: الأداء و1RM</a></nav></section>
+    <nav class="tjump"><button type="button" data-jump="t11">الفصل 11: الصحة واللياقة</button><button type="button" data-jump="t12p">الفصل 12: القوام والحركة</button><button type="button" data-jump="t12x">الفصل 12: الأداء و1RM</button></nav></section>
   <article class="sheet tests">
     <header class="sh"><div class="st"><span class="fnum">✓</span><div><h2>الاختبارات وحساب النتائج</h2><small>الفصلان 11 و12 · ${c ? esc(c.name) + ' · ' + esc(a.date) : 'بدون عميل'}</small></div></div></header>
     <section class="box"><div class="grid4"><label>الجنس ${choice('sex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>العمر ${inp('age', { t: 'num', w: '5em' })}</label><label>الطول (سم) ${inp('h', { t: 'num', w: '6em' })}</label><label>الوزن (كجم) ${inp('w', { t: 'num', w: '6em' })}</label></div></section>
@@ -1068,6 +1068,7 @@ function vTests(c) {
     ${sheetFoot('الحسابات من جداول الفصلين 11 و12 في الكتاب، ومخطط 1RM من الأكاديمية (الملحق A).')}
   </article>`;
   bind(() => { if (c) save(); calcTests(); }, () => vTests(c));
+  $$('[data-jump]').forEach(b => b.onclick = () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }));
   calcTests();
 }
 function calcTests(root = document) {
