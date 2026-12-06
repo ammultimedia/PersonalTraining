@@ -9,9 +9,9 @@ COLOUR and TYPE: muscle red ground for the header, pale atlas green plates, high
 LAYOUT: header, sticky section links, explanation, patterns, glossary, index, cards, errata.
 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141312);--ink:light-dark(#1d1a19,#efe9e4);--mute:light-dark(#5f5753,#b4aaa4);
---red:light-dark(#8c2f25,#5a1d17);--plate:light-dark(#e4f0df,#1f2a1d);--plate2:light-dark(#f3f8f1,#191f18);
---yel:#f2c230;--line:light-dark(#d9d2cd,#3a3431);--fix:light-dark(#fff4cc,#3b3214);--c:#3f7d3a;--e:#b5482f;--i:#2f5f8a}
+--bg:light-dark(#ffffff,#1B2B3C);--ink:light-dark(#17324D,#EAF3FA);--mute:light-dark(#5A7088,#A9BDD0);
+--red:light-dark(#0B7F71,#0C6F67);--plate:light-dark(#E3F1F7,#22364A);--plate2:light-dark(#F3F9FD,#1B2B3C);
+--yel:#FFC83D;--line:light-dark(#D3E5F1,#2F4A62);--fix:light-dark(#fff4cc,#3b3214);--c:#0B7F71;--e:#D9542B;--i:#3B8FD9}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Naskh Arabic","Source Sans 3",serif;overflow-x:clip}
@@ -89,7 +89,7 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 @media(max-width:600px){body{font-size:16px}table{font-size:14px}.card{grid-template-columns:1fr}.card figure{max-width:220px}
 .fn tr{display:grid}.fn th,.fn td{border:0;padding:3px 0}.fn tr{border-bottom:1px solid var(--line);padding:6px 0}.fn .ar{width:auto}
 .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
-@media print{.toc{display:none}.hero{background:#fff;color:#000;border-bottom:3px solid #8c2f25}.stats b{color:#8c2f25}.src{background:#f4f4f4}.band{padding:16px 0}.gh{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.toc{display:none}.hero{background:#fff;color:#000;border-bottom:3px solid #0B7F71}.stats b{color:#0B7F71}.src{background:#f4f4f4}.band{padding:16px 0}.gh{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 @media print{.scroll{overflow:visible}.err{min-width:0!important;font-size:11.5px}.err th,.err td{padding:5px 6px}.card{grid-template-columns:150px minmax(0,1fr)}}
 .tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
@@ -118,7 +118,7 @@ html{scroll-padding-top:64px;scroll-behavior:smooth}
 .unit{break-before:page;page-break-before:always}
 h2,h3{break-after:avoid;page-break-after:avoid}
 }
-</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#8c2f25;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a>
+</style><style id="sys-theme">header:not(.sh),.hero{background:linear-gradient(160deg,#0E9E8C 0%,#0C7FA0 100%)!important;color:#fff}.primary{background:#FF7348!important;color:#fff!important}</style><style id="hidehome">@media print{#homeBtn{display:none!important}}</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a>
 <header class="hero band"><div class="wrap">
 <p class="kick">شهادة المدرب الشخصي · ملحق</p>
 <h1>ملخص الجهاز العضلي<span dir="ltr">Muscular System — study summary</span></h1>
@@ -234,9 +234,9 @@ h2,h3{break-after:avoid;page-break-after:avoid}
 <h2>١. وظائف العضلة ببساطة</h2>
 <p class="intro">كل عضلة في هذا الملف لها ثلاث وظائف. هي نفس العضلة في ثلاث لحظات من الحركة. مثال القرفصاء: النزول، ثم التوقف، ثم الصعود.</p>
 <div class="three">
-<div class="t tc"><h3>وظيفة متمركزة<span dir="ltr">Concentric</span></h3><p class="verb">تسارع ← accelerates</p><ul><li>العضلة <b>تقصر</b>.</li><li>تنتج القوة وتحرّك المفصل.</li><li>الصعود من القرفصاء.</li></ul></div>
-<div class="t te"><h3>وظيفة لامركزية<span dir="ltr">Eccentric</span></h3><p class="verb">تباطؤ ← decelerates</p><ul><li>العضلة <b>تطول</b> وهي مشدودة.</li><li>تعمل مثل <b>الفرامل</b>: تبطئ الحركة المعاكسة.</li><li>النزول إلى القرفصاء.</li></ul></div>
-<div class="t ti"><h3>وظيفة متساوية القياس<span dir="ltr">Isometric</span></h3><p class="verb">ثبات ← stabilizes</p><ul><li>طول العضلة <b>لا يتغير</b>.</li><li>تثبّت المفصل أو الجذع.</li><li>التوقف في أسفل القرفصاء.</li></ul></div>
+<div class="t tc"><h3>وظيفة متمركزة<span dir="ltr">Concentric</span></h3><p class="verb">تسارع <span dir="ltr">(accelerates)</span></p><ul><li>العضلة <b>تقصر</b>.</li><li>تنتج القوة وتحرّك المفصل.</li><li>الصعود من القرفصاء.</li></ul></div>
+<div class="t te"><h3>وظيفة لامركزية<span dir="ltr">Eccentric</span></h3><p class="verb">تباطؤ <span dir="ltr">(decelerates)</span></p><ul><li>العضلة <b>تطول</b> وهي مشدودة.</li><li>تعمل مثل <b>الفرامل</b>: تبطئ الحركة المعاكسة.</li><li>النزول إلى القرفصاء.</li></ul></div>
+<div class="t ti"><h3>وظيفة متساوية القياس<span dir="ltr">Isometric</span></h3><p class="verb">ثبات <span dir="ltr">(stabilizes)</span></p><ul><li>طول العضلة <b>لا يتغير</b>.</li><li>تثبّت المفصل أو الجذع.</li><li>التوقف في أسفل القرفصاء.</li></ul></div>
 </div>
 <p class="tb">الكتاب العربي (الفصل 7، ص 197) يسميها: «مركزية التوتر، ولامركزية التوتر، ومتساوية القياس». الملف يسميها: «وظيفة متمركزة، ولامركزية، ومتساوية القياس». المعنى واحد.</p>
 <div class="key"><h3>مفتاح الحفظ: اللامركزية = عكس المتمركزة</h3>

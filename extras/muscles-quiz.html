@@ -9,9 +9,9 @@ PICTURE: the quiz itself, with atlas images on the image questions.
 COLOUR and TYPE: muscle red, atlas green, highlight yellow; Noto Naskh Arabic + Source Sans 3.
 LAYOUT: title bar with score, controls, question list, history below.
 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141312);--ink:light-dark(#1d1a19,#efe9e4);--mute:light-dark(#625a55,#b4aaa4);
---red:light-dark(#8c2f25,#5a1d17);--plate:light-dark(#e4f0df,#1f2a1d);--plate2:light-dark(#f3f8f1,#191f18);--yel:#f2c230;
---line:light-dark(#d9d2cd,#3a3431);--ok:light-dark(#2f7a34,#5fbf65);--okbg:light-dark(#e3f4e2,#183219);--no:light-dark(#b03a26,#e07a62);--nobg:light-dark(#fbe6e1,#3a1c16)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1B2B3C);--ink:light-dark(#17324D,#EAF3FA);--mute:light-dark(#5A7088,#A9BDD0);
+--red:light-dark(#0B7F71,#0C6F67);--plate:light-dark(#E3F1F7,#22364A);--plate2:light-dark(#F3F9FD,#1B2B3C);--yel:#FFC83D;
+--line:light-dark(#D3E5F1,#2F4A62);--ok:light-dark(#0B7F71,#5fbf65);--okbg:light-dark(#E1F4F0,#183219);--no:light-dark(#D9542B,#e07a62);--nobg:light-dark(#FFEDE6,#3a1c16)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Naskh Arabic","Source Sans 3",serif;overflow-x:clip}
@@ -64,7 +64,7 @@ h2{font-size:26px;margin:0 0 8px}
 .foot{color:var(--mute);font-size:14px}
 @media(max-width:600px){.opts{grid-template-columns:1fr}.qimg{width:70%}}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
-</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#8c2f25;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a>
+</style><style id="sys-theme">header:not(.sh),.hero{background:linear-gradient(160deg,#0E9E8C 0%,#0C7FA0 100%)!important;color:#fff}.primary{background:#FF7348!important;color:#fff!important}</style><style id="hidehome">@media print{#homeBtn{display:none!important}}</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a>
 <header class="band"><div class="wrap">
 <h1>اختبار الجهاز العضلي<span dir="ltr">Muscular System quiz</span></h1>
 <div class="bar"><div class="score"><b id="sc">0</b>/ <span id="tot">0</span> صحيحة · أُجيب <span id="ans">0</span></div><div class="meter" aria-hidden="true"><i id="mt"></i></div></div>
