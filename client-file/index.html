@@ -141,11 +141,12 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
  .sheet[data-form=stat] .ft td{padding:1px 4px}.sheet[data-form=stat] .box{padding:3px 8px;margin:3px 0}
  .sheet[data-form=opt] .sh{margin-bottom:4px}.sheet[data-form=opt] .sf{margin-top:4px}
 }
+.auto{margin-top:12px;border-top:1px dashed #c9d3df;padding-top:8px}.auto h4,.solr h4{margin:4px 0}.solr ul,ul.tl{margin:4px 0;padding-inline-start:18px}.solr li,ul.tl li{margin:2px 0;font-size:.92em}.solo{background:#fff1ec;border-radius:10px;padding:6px 10px}.solu{background:#e9f7f4;border-radius:10px;padding:6px 10px}.solo h4{color:#c2431c}.solu h4{color:#0b7f71}.cbs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.tsec{margin:18px 0 6px;font-size:1.15em;color:var(--blue,#0d3b6b);border-bottom:2px solid currentColor;padding-bottom:3px}.tjump{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tjump a{background:#eef3f9;border-radius:8px;padding:6px 10px;text-decoration:none}.ormt td,.ormt th{text-align:center;padding:3px 4px}.box h3 small{font-weight:400;color:#5b6472;font-size:.75em}.small{font-size:.85em}
 </style>
 <style media="print" id="landcss"></style>
 </head><body>
 <header class="top"><div class="topin"><div id="brand"></div>
-<nav id="nav" aria-label="الأقسام"><a href="#/" data-n="clients">العملاء</a><a href="#/blank" data-n="blank">النماذج الفارغة</a><a href="#/tables" data-n="tables">الجداول المرجعية</a><a href="#/settings" data-n="settings">إعدادات المدرب</a><a href="../index.html">↩ صفحة الدراسة</a></nav></div></header>
+<nav id="nav" aria-label="الأقسام"><a href="#/" data-n="clients">العملاء</a><a href="#/blank" data-n="blank">النماذج الفارغة</a><a href="#/tests" data-n="tests">الاختبارات</a><a href="#/tables" data-n="tables">الجداول المرجعية</a><a href="#/settings" data-n="settings">إعدادات المدرب</a><a href="../index.html">↩ صفحة الدراسة</a></nav></div></header>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>/* ===== Content data: Client file (NASM CPT 7, Chapter 11) =====
@@ -429,12 +430,49 @@ const FORMS = [
   {n:2, id:'life', a:'استبيان حول أسلوب الحياة والتاريخ الصحي', s:'HHQ'},
   {n:3, id:'body', a:'قياس تكوين الجسم', s:'BMI · المحيط · طيات الجلد'},
   {n:4, id:'cardio', a:'تقييم الجهاز القلبي التنفسي', s:'النبض · الضغط · الاختبارات'},
-  {n:5, id:'dyn', a:'تقييم القوام الحركي', s:'Dynamic posture'},
-  {n:6, id:'stat', a:'تقييم وضع الجسم من الثبات', s:'Static posture'},
+  {n:5, id:'stat', a:'تقييم وضع الجسم من الثبات', s:'Static posture'},
+  {n:6, id:'dyn', a:'تقييم القوام الحركي', s:'Dynamic posture'},
   {n:7, id:'plan', a:'نموذج البرنامج السنوي والشهري/الأسبوعي', s:'الخطة السنوية والشهرية'},
   {n:8, id:'opt', a:'نظام التدريب الأمثل®', s:'Optimum Performance Training® · خطة الجلسة'}
 ];
 const NASM_CREDIT = 'النموذج مبني على نماذج وجداول NASM (National Academy of Sports Medicine) · NASM Essentials of Personal Fitness Training, 7th ed. · OPT® علامة تجارية مسجلة لـ NASM.';
+
+/* ---------- Chapter 12: solution tables (book wording; Soleus corrected) ---------- */
+const MG = {
+  calves:'عضلة الساق/النعلية (الربلة)', hams:'عضلات الفخذ الخلفية', tibs:'الظنبوب الأمامي والخلفي (عضلات القصبة)', glutes:'العضلتان الإليية الكبرى والوسطى (عضلات المؤخرة)', gmax:'العضلة الإليية الكبرى (Gluteus maximus)',
+  tfl:'العضلة الموترة للفافة العريضة (TFL) (العضلة القريبة من مقدمة الورك)', add:'العضلات الضامة (عضلات الفخذ الداخلية)', hipflex:'العضلات القابضة في الفخذ', hipflexP:'العضلات القابضة في الفخذ (المستقيمة الفخذية، والعضلة القطنية، وموترة اللفافة العريضة)',
+  lumb:'باسطات الفقرات القطنية (عضلات أسفل الظهر)', lats:'العضلة الظهرية العريضة (العضلة الكبيرة في الظهر)', abs:'عضلات البطن', supabs:'المستقيمة البطنية والمائلة الخارجية (عضلات البطن السطحية)',
+  pecs:'العضلة الصدرية الكبيرة والصغيرة (عضلات الصدر)', tmaj:'العضلة المدورة الكبيرة (عضلة الكتف الخلفية)', midback:'العضلة شبه المنحرفة الوسطى والسفلية، والعضلات المعينية (منتصف الظهر)',
+  pdelt:'العضلة الدالية الخلفية (ظهر عضلات الكتف)', cuff:'أجزاء من الكفة المدورة (العضلات الصغيرة التي تعمل على استقرار الكتف)', lev:'العضلة الرافعة للكتف (عضلات الرقبة)', utrap:'عضلات شبه المنحرفة العلوية',
+  ltrap:'العضلة المنحرفة السفلى', scm:'العضلة القصية الترقوية الخشائية (عضلات الرقبة الأمامية)', dcf:'عضلات الرقبة العميقة المسؤولة عن ثني الرقبة (Deep cervical flexors)',
+  calvesS:'عضلة الساق والعضلة النعلية (الربلتان)', addS:'العضلات الضامة (الفخذان الداخليان)', hipflexS:'العضلات القابضة في الفخذ (العضلات القريبة من مقدمة الوركين)'
+};
+const SOL = {
+  pes:{g:'stat', a:'متلازمة القدم المسطحة', t:'12-1', p:'368', pos:'الكاحل: قدم مسطحة · الركبة: روحاء ودوران للداخل · الورك: تقارب ودوران للداخل', o:['calvesS','addS','hipflexS'], u:['tibs','glutes']},
+  lcs:{g:'stat', a:'متلازمة التقعر القطني', t:'12-2', p:'368', pos:'الورك: مثني · الحوض: ميل للأمام · القطنية: تقعر مفرط', o:['hipflex','lumb'], u:['glutes','hams','abs']},
+  ucs:{g:'stat', a:'متلازمة التحدب الظهري', t:'12-3', p:'369', pos:'الظهرية: تحدب مفرط · الكتفان: مستديرتان للأمام ودوران للداخل · الرأس: مائل للأمام', o:['pecs','lev','utrap'], u:['midback','dcf']},
+  feet:{g:'ohsa', a:'القدمان بارزتان إلى الخارج', v:'أمامي · القدم والكاحل', t:'12-5', p:'373', o:['calves','hams'], u:['tibs','glutes']},
+  knee:{g:'ohsa', a:'روح الركبة (تقوس للداخل)', v:'أمامي · الركبة', t:'12-5', p:'374', o:['tfl','add'], u:['glutes','tibs']},
+  lowback:{g:'ohsa', a:'تقوس أسفل الظهر', v:'جانبي · LPHC', t:'12-5', p:'374', o:['hipflexP','lumb','lats'], u:['gmax','hams','abs']},
+  lean:{g:'ohsa', a:'زيادة انحناء الجذع إلى الأمام', v:'جانبي · LPHC', t:'12-5', p:'374', o:['hipflex','calves','supabs'], u:['gmax','hams','lumb']},
+  arms:{g:'ohsa', a:'تدلي الذراعين للأمام', v:'جانبي · الكتف', t:'12-5', p:'374', o:['lats','pecs','tmaj'], u:['midback','pdelt','cuff']},
+  slsknee:{g:'sls', a:'روح الركبة (تقوس للداخل)', v:'أمامي · الركبة', t:'12-7', p:'376', o:['tfl','add'], u:['glutes','tibs']},
+  pplb:{g:'pp', a:'تقوس أسفل الظهر', v:'جانبي · LPHC', t:'12-9 / 12-11', p:'378، 381', o:['hipflexP','lumb'], u:['gmax','hams','abs']},
+  ppsh:{g:'pp', a:'رفع لوحي الكتف إلى أعلى (ارتفاع الكتف)', v:'جانبي · الكتف', t:'12-9 / 12-11', p:'379، 382', o:['lev','utrap'], u:['ltrap']},
+  pphd:{g:'pp', a:'بروز الرأس إلى الأمام', v:'جانبي · الرأس والرقبة', t:'12-9 / 12-11', p:'379، 382', o:['lev','scm'], u:['dcf']}
+};
+const SOL_G = {stat:'تقييم وضع الجسم من الثبات: أنماط التشوه القوامي', ohsa:'تقييم القرفصاء مع رفع الذراعين إلى أعلى (OHSA)', sls:'تقييم القرفصاء على ساق واحدة', pp:'التقييم خلال عملية الدفع والسحب'};
+/* 1RM chart (academy, Appendix A): matches 1RM = weight ÷ (1 − 0.025 × reps), reps 2–10, rounded */
+const ORM = { reps:[10,9,8,7,6,5,4,3,2], est:(w, r) => r <= 1 ? w : w / (1 - 0.025 * r) };
+const KG = 0.45359237;
+TABLES.push(
+  {id:'sol_stat', a:'أنماط التشوه القوامي الثلاثة: العضلات النشطة وغير النشطة', en:'Tables 12-1, 12-2, 12-3', ar:'ص 368–369', ch:12},
+  {id:'sol_ohsa', a:'مخطط حلول تقييم القرفصاء مع رفع الذراعين إلى أعلى', en:'Table 12-5', ar:'ص 373–374', ch:12},
+  {id:'sol_sls', a:'مخطط حلول تقييم القرفصاء على ساق واحدة', en:'Table 12-7', ar:'ص 376', ch:12},
+  {id:'sol_pp', a:'مخطط حلول التقييم خلال الدفع والسحب', en:'Tables 12-9, 12-11', ar:'ص 378–382', ch:12},
+  {id:'orm_lb', a:'مخطط تقدير أقصى تكرار واحد (1RM) بالرطل', en:'Appendix A · 1RM estimation (lb)', ar:'جدول الأكاديمية', ch:12},
+  {id:'orm_kg', a:'مخطط تقدير أقصى تكرار واحد (1RM) بالكيلوغرام', en:'Appendix A · 1RM estimation (kg)', ar:'محسوب من جدول الأكاديمية', ch:12}
+);
 </script>
 <script>/* ===== Client file app (ملف العميل للقياسات) ===== */
 const KEY = 'nasm_client_file_v1';
@@ -716,7 +754,7 @@ R.cardio = {
 /* ---- 5. Dynamic posture ---- */
 R.dyn = {
   body() {
-    const f = FORMS[4];
+    const f = FORMS.find(x => x.id === 'dyn');
     let h = sheetHead(f);
     DYN.forEach((t, ti) => {
       h += `<section class="box"><h3>${t.h}</h3><table class="ft"><thead><tr><th>العرض</th><th>نقاط تفتيش السلسلة الحركية</th><th>الملاحظة</th><th>ملاحظات</th></tr></thead><tbody>`;
@@ -731,25 +769,35 @@ R.dyn = {
     });
     h += `<section class="box"><p class="muted np">لتحديد العضلات مفرطة النشاط (Overactive) أو الخاملة (Underactive)، قارني ملاحظاتك بالرسم البياني لحلول تقييم الوضعية.</p>
       <div class="grid2"><label>عضلات مفرطة النشاط ${area('over')}</label><label>عضلات خاملة ${area('under')}</label></div>
-      <p class="tip np">سيُضاف اقتراح العضلات تلقائيًا عند دراسة فصل تقييم الوضعية والحركة (المرحلة 2).</p></section>`;
+      <div class="np auto"><h4>اقتراح تلقائي من جداول الفصل 12</h4>${out('auto')}<button type="button" class="btn" data-copysol="1">نسخ الاقتراح إلى الخانتين</button></div></section>`;
     return h + sheetFoot();
   },
+  keys(d) {
+    const g = k => get(d, k) === true, any = (b, ks) => ks.some(x => g(b + '.' + x)), k = [];
+    if (any('t0.0', ['l', 'r'])) k.push('feet'); if (any('t0.1', ['li', 'ri'])) k.push('knee'); if (g('t0.2.y')) k.push('lean'); if (g('t0.3.y')) k.push('lowback'); if (g('t0.4.y')) k.push('arms');
+    if (any('t1.0', ['li', 'ri'])) k.push('slsknee'); if (any('t2.0', ['push', 'pull'])) k.push('pplb'); if (any('t2.1', ['push', 'pull'])) k.push('ppsh'); if (any('t2.2', ['push', 'pull'])) k.push('pphd');
+    return k;
+  },
+  calc(root = document) { const e = root.querySelector('#o_auto'); if (e) e.innerHTML = solBox(R.dyn.keys(CTX.d)); },
   status(d) { return d && Object.keys(d).length > 1 ? (d.over || d.under ? 2 : 1) : 0; }
 };
 
 /* ---- 6. Static posture ---- */
 R.stat = {
   body() {
-    const f = FORMS[5];
+    const f = FORMS.find(x => x.id === 'stat');
     let h = sheetHead(f);
     STAT_VIEWS.forEach((v, vi) => {
       h += `<section class="box"><h3>${v}</h3><table class="ft"><thead><tr><th style="width:40%">نقاط تفتيش السلسلة الحركية</th><th>الملاحظات</th></tr></thead><tbody>${STAT_PTS.map((p, pi) => `<tr><td><b>${p}</b></td><td>${inp(`v${vi}.${pi}`, { al: v + ' ' + p })}</td></tr>`).join('')}</tbody></table></section>`;
     });
     h += `<section class="box"><h3>هل هناك دليل على متلازمة التشوه القوامي؟</h3><div class="grid3">
       ${chk('pds.l', 'التقعر القطني')}${chk('pds.k', 'التحدب الظهري')}${chk('pds.f', 'متلازمة القدم المسطحة (Pes planus distortion syndrome)')}</div>${inp('pds.n', { ph: 'ملاحظات' })}
-      <div class="grid2"><label>عضلات يحتمل أن تكون <b>نشطة</b> ${area('over')}</label><label>عضلات يحتمل أن تكون <b>غير نشطة</b> ${area('under')}</label></div></section>`;
+      <div class="grid2"><label>عضلات يحتمل أن تكون <b>نشطة</b> ${area('over')}</label><label>عضلات يحتمل أن تكون <b>غير نشطة</b> ${area('under')}</label></div>
+      <div class="np auto"><h4>اقتراح تلقائي من جداول الفصل 12</h4>${out('auto')}<button type="button" class="btn" data-copysol="1">نسخ الاقتراح إلى الخانتين</button></div></section>`;
     return h + sheetFoot();
   },
+  keys(d) { return [['pds.f', 'pes'], ['pds.l', 'lcs'], ['pds.k', 'ucs']].filter(([k]) => get(d, k) === true).map(x => x[1]); },
+  calc(root = document) { const e = root.querySelector('#o_auto'); if (e) e.innerHTML = solBox(R.stat.keys(CTX.d)); },
   status(d) { return d && Object.keys(d).length > 1 ? 1 : 0; }
 };
 
@@ -788,7 +836,29 @@ R.opt = {
 };
 
 /* ================= REFERENCE TABLES ================= */
-function tblWrap(t, inner) { return `<article class="sheet ref"><header class="sh"><div class="st"><span class="fnum">📋</span><div><h2>${t.a}</h2><small class="en">${REF} · ${t.en}</small></div></div><div class="who"><span>الكتاب العربي: ${t.ar}</span></div></header>${inner}<footer class="sf"><p>المرجع: <span class="en">${REF} · ${t.en}</span> · الكتاب العربي (الفصل 11) ${t.ar}.</p></footer></article>`; }
+
+/* ---- chapter 12 helpers ---- */
+function solMerge(keys) {
+  const o = [], u = [];
+  keys.forEach(k => { const s = SOL[k]; s.o.forEach(m => { if (!o.includes(m)) o.push(m); }); s.u.forEach(m => { if (!u.includes(m)) u.push(m); }); });
+  return { o: o.map(m => MG[m]), u: u.map(m => MG[m]) };
+}
+function solBox(keys) {
+  if (!keys.length) return '<p class="muted">اختاري إعاقة واحدة على الأقل لتظهر العضلات.</p>';
+  const m = solMerge(keys);
+  return `<div class="grid2 solr"><div class="solo"><h4>نشطة (Overactive): إطالة</h4><ul>${m.o.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="solu"><h4>غير نشطة (Underactive): تقوية</h4><ul>${m.u.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="muted small">المصدر: ${[...new Set(keys.map(k => 'الجدول ' + SOL[k].t))].join('، ')}.</p>`;
+}
+function solTable(g) {
+  return `<table class="ft"><thead><tr><th>${g === 'stat' ? 'النمط' : 'الإعاقة الحركية'}</th><th>نشط (Overactive)</th><th>غير نشط (Underactive)</th></tr></thead><tbody>${Object.entries(SOL).filter(([, s]) => s.g === g).map(([, s]) => `<tr><td><b>${s.a}</b><small>${s.v || s.pos}</small></td><td><ul class="tl">${s.o.map(m => `<li>${MG[m]}</li>`).join('')}</ul></td><td><ul class="tl">${s.u.map(m => `<li>${MG[m]}</li>`).join('')}</ul></td></tr>`).join('')}</tbody></table>`;
+}
+function ormTable(kg) {
+  let r = '';
+  const step = kg ? 2.5 : 5, max = kg ? 450 : 1000;
+  for (let w = step; w <= max + 1e-9; w += step) r += `<tr><td><b>${kg ? f1(w) : w}</b></td>${ORM.reps.map(n => `<td>${kg ? f1(ORM.est(w, n)) : Math.round(ORM.est(w, n))}</td>`).join('')}</tr>`;
+  return `<div class="sx"><table class="ft ormt"><thead><tr><th>الوزن المرفوع (${kg ? 'كجم' : 'رطل'})</th>${ORM.reps.map(n => `<th>${n} تكرارات</th>`).join('')}</tr></thead><tbody>${r}</tbody></table></div><p>القيمة في الخانة = أقصى تكرار واحد (1RM) المقدّر. جدول الأكاديمية يطابق المعادلة: 1RM = الوزن ÷ (1 − 0.025 × عدد التكرارات).${kg ? ' القيم بالكيلوغرام محسوبة بنفس المعادلة (مقرّبة إلى 0.1).' : ''}</p>`;
+}
+
+function tblWrap(t, inner) { return `<article class="sheet ref"><header class="sh"><div class="st"><span class="fnum">📋</span><div><h2>${t.a}</h2><small class="en">${REF} · ${t.en}</small></div></div><div class="who"><span>الكتاب العربي: ${t.ar}</span></div></header>${inner}<footer class="sf"><p>المرجع: <span class="en">${REF} · ${t.en}</span> · ${t.ch ? 'الفصل ' + t.ch : 'الكتاب العربي (الفصل 11)'} ${t.ar}.</p></footer></article>`; }
 const TB = {
   rationale: () => `<table class="ft"><tbody>${T.rationale.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`,
   term: () => `<ol>${T.term.map(x => `<li>${x}</li>`).join('')}</ol>`,
@@ -805,6 +875,8 @@ const TB = {
   ymca: () => ['m', 'f'].map(s => `<h3>${s === 'm' ? 'الرجال' : 'النساء'} (العمر)</h3><table class="ft"><thead><tr><th>التصنيف</th>${T.ymcaAges.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${T.ymcaCats.map((c, i) => `<tr><td><b>${c}</b></td>${T.ymca[s][i].map(r => `<td>${r[0]}–${r[1]}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('') + `<p class="fn"><b><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#E8A21B"/><path d="M12 10v5M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg> ملاحظة:</b> «فوق المتوسط» للرجال 36–45 مكتوبة 92–88 في الكتاب الإنجليزي والعربي.</p>`,
   rock: () => `<table class="ft"><thead><tr><th>التصنيف</th><th>الرجال (30–69) دقيقة:ثانية</th><th>النساء (30–69)</th></tr></thead><tbody>${T.rockCats.map((c, i) => `<tr><td><b>${c}</b></td><td>${T.rock.m[i]}</td><td>${T.rock.f[i]}</td></tr>`).join('')}</tbody></table><h3>المئين</h3><table class="ft"><thead><tr><th>المئين</th><th>الرجال</th><th>النساء</th></tr></thead><tbody>${T.rock.pct.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`,
   run: () => ['m', 'f'].map(s => `<h3>${s === 'm' ? 'الرجال (الجدول 11-15)' : 'النساء (الجدول 11-16)'}</h3><table class="ft"><thead><tr><th>التصنيف</th>${T.runAges.map(a => `<th>${a}</th>`).join('')}</tr></thead><tbody>${T.runCats.map((c, i) => `<tr><td><b>${c}</b></td>${T.run[s][i].map(r => `<td class="en">${r}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('') + `<p class="muted">المصدر في الكتاب: The Cooper Institute (2007).</p>`,
+  sol_stat: () => solTable('stat'), sol_ohsa: () => solTable('ohsa'), sol_sls: () => solTable('sls'), sol_pp: () => solTable('pp'),
+  orm_lb: () => ormTable(0), orm_kg: () => ormTable(1),
   vt1: () => `<table class="ft"><thead><tr><th>الوقت</th><th>السرعة (ميل/ساعة)</th><th>اختبار الحديث</th><th>معدل ضربات القلب</th><th>RPE 1–10</th></tr></thead><tbody>${T.vt1.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 };
 
@@ -812,7 +884,7 @@ const TB = {
 const app = () => $('#app');
 function nav(active) {
   const tr = S.trainer;
-  $('#brand').innerHTML = `${tr.logo ? `<img src="${tr.logo}" alt="">` : ''}<div><b>ملف العميل للقياسات</b><span>${esc(tr.name || 'منهج NASM-CPT · الفصل 11')}</span></div>`;
+  $('#brand').innerHTML = `${tr.logo ? `<img src="${tr.logo}" alt="">` : ''}<div><b>ملف العميل للقياسات</b><span>${esc(tr.name || 'منهج NASM-CPT · الفصلان 11 و12')}</span></div>`;
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.n === active));
 }
 function sexL(s) { return s === 'f' ? 'أنثى' : s === 'm' ? 'ذكر' : '—'; }
@@ -850,6 +922,7 @@ function vClient(c) {
       <label>الطول (سم) ${inp('height', { t: 'num' })}</label><label>الوزن (كجم) ${inp('weight', { t: 'num' })}</label>
       <label class="span2">الهدف ${inp('goal')}</label></div></div>
     <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${FORMS.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>
+      <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
     <div class="row"><button class="btn pri" id="pall">🖨 طباعة ملف العميل كاملًا</button><button class="btn" id="exp1">⬇ تصدير ملف العميل</button><button class="btn danger" id="del">حذف العميل</button></div></section>
@@ -882,6 +955,7 @@ function vForm(c, id) {
     ${formSheet(c, id, 'edit')}`;
   bind(() => R[id].calc && R[id].calc(), () => vForm(c, id));
   R[id].calc && R[id].calc();
+  const cp = $('[data-copysol]'); if (cp) cp.onclick = () => { const m = solMerge(R[id].keys(CTX.d)); if (!m.o.length) { toast('اختاري الإعاقات أولًا', 1); return; } if ((CTX.d.over || CTX.d.under) && !confirm('استبدال ما في الخانتين بالاقتراح؟')) return; CTX.d.over = m.o.join('، '); CTX.d.under = m.u.join('، '); save(1); vForm(c, id); };
   if (isA) {
     $('#asel').onchange = e => { c.cur = e.target.value; save(1); vForm(c, id); };
     $('#adt').onchange = e => { a.date = e.target.value; save(1); vForm(c, id); };
@@ -900,7 +974,7 @@ function printAll(c) {
 }
 function calcIn(root, id) { R[id].calc(root); }
 
-const BLANK_FILES = {life:'نموذج فارغ 2 - استبيان حول أسلوب الحياة والتاريخ الصحي',body:'نموذج فارغ 3 - قياس تكوين الجسم',cardio:'نموذج فارغ 4 - تقييم الجهاز القلبي التنفسي',dyn:'نموذج فارغ 5 - تقييم القوام الحركي',stat:'نموذج فارغ 6 - تقييم وضع الجسم من الثبات',plan:'نموذج فارغ 7 - البرنامج السنوي والشهري والأسبوعي',opt:'نموذج فارغ 8 - نظام التدريب الأمثل'};
+const BLANK_FILES = {life:'نموذج فارغ 2 - استبيان حول أسلوب الحياة والتاريخ الصحي',body:'نموذج فارغ 3 - قياس تكوين الجسم',cardio:'نموذج فارغ 4 - تقييم الجهاز القلبي التنفسي',dyn:'نموذج فارغ 6 - تقييم القوام الحركي',stat:'نموذج فارغ 5 - تقييم وضع الجسم من الثبات',plan:'نموذج فارغ 7 - البرنامج السنوي والشهري والأسبوعي',opt:'نموذج فارغ 8 - نظام التدريب الأمثل'};
 function vBlank(id) {
   nav('blank');
   if (!id) {
@@ -947,6 +1021,85 @@ function vSettings() {
   $('#wipe').onclick = () => { if (confirm('حذف كل العملاء والإعدادات من هذا المتصفح نهائيًا؟')) { S = { trainer: {}, clients: [] }; save(1); vSettings(); } };
 }
 
+
+/* ================= TESTS (الاختبارات) ================= */
+let TST = { sex: '', age: '' };
+function vTests(c) {
+  nav('tests');
+  const a = c ? cur(c) : null;
+  const d = c ? (a.tests || (a.tests = {})) : TST;
+  if (c) { if (!d.sex) d.sex = c.sex || ''; if (!d.age) d.age = c.age || ''; if (!d.w && c.weight) d.w = c.weight; if (!d.h && c.height) d.h = c.height; }
+  CTX = { mode: 'edit', c: c || null, d };
+  PNAME = c ? `ملف العميل - ${c.name} - الاختبارات - ${a.date}` : 'الاختبارات - حاسبة النتائج';
+  const ck = (k, l) => chk('sol.' + k, l);
+  const grp = g => Object.entries(SOL).filter(([, s]) => s.g === g).map(([k, s]) => ck(k, s.a)).join('');
+  app().innerHTML = `<section class="panel np">${c ? `<p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ الاختبارات</p>` : ''}<h1>الاختبارات${c ? ': ' + esc(c.name) : ''}</h1>
+    <p>${c ? `النتائج تُحفظ في ملف العميل ضمن تقييم <b>${esc(a.date)}</b>. الجنس والعمر من بيانات العميل.` : 'أدخلي الأرقام فتظهر النتيجة من جداول الكتاب مباشرة، بدون عميل. لا شيء يُحفظ في هذه الصفحة. لحفظ النتائج افتحي العميل ثم «الاختبارات».'}</p>
+    <div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button>${c ? `<a class="btn" href="#/c/${c.id}">→ ملف العميل</a>` : ''}</div>
+    <nav class="tjump"><a href="#t11">الفصل 11: الصحة واللياقة</a><a href="#t12p">الفصل 12: القوام والحركة</a><a href="#t12x">الفصل 12: الأداء و1RM</a></nav></section>
+  <article class="sheet tests">
+    <header class="sh"><div class="st"><span class="fnum">✓</span><div><h2>الاختبارات وحساب النتائج</h2><small>الفصلان 11 و12 · ${c ? esc(c.name) + ' · ' + esc(a.date) : 'بدون عميل'}</small></div></div></header>
+    <section class="box"><div class="grid4"><label>الجنس ${choice('sex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>العمر ${inp('age', { t: 'num', w: '5em' })}</label><label>الطول (سم) ${inp('h', { t: 'num', w: '6em' })}</label><label>الوزن (كجم) ${inp('w', { t: 'num', w: '6em' })}</label></div></section>
+
+    <h2 class="tsec" id="t11">الفصل 11: تقييمات الصحة واللياقة</h2>
+    <section class="box"><h3>ضغط الدم <small>الجدول 11-1</small></h3><label>ملم زئبق <span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span></label> ${out('bpc')}</section>
+    <section class="box"><h3>مؤشر كتلة الجسم <small>الجدول 11-2</small></h3><p>من الطول والوزن أعلاه: ${out('bmi')} ${out('bmic')}</p></section>
+    <section class="box"><h3>محيط الخصر ونسبة الخصر إلى الحوض <small>الجدولان 11-3 و11-4</small></h3><div class="grid2"><label>الخصر (سم) ${inp('waist', { t: 'num', w: '6em' })}</label><label>الوركان (الحوض) (سم) ${inp('hips', { t: 'num', w: '6em' })}</label></div><p>خطر محيط الخصر: ${out('wr')} · WHR: ${out('whr')} ${out('whrc')}</p></section>
+    <section class="box"><h3>نسبة دهون الجسم من طيات الجلد <small>الجداول 11-7 إلى 11-10</small></h3><label>البروتوكول: ${choice('proto', Object.entries(PROTO).map(([k, p]) => [k, p.a.replace('بروتوكول ', '')]))}</label><label>مجموع الطيات (ملم) ${inp('ssum', { t: 'num', w: '6em' })}</label><p>${out('bf')} ${out('bfc')}</p><p class="tip">المواقع المطلوبة لكل بروتوكول في <a href="#/tables/proto">الجدول المرجعي</a>.</p></section>
+    <section class="box"><h3>اختبار الخطوة YMCA <small>الجدول 11-13</small></h3><label>عدد النبضات خلال 60 ثانية ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}</section>
+    <section class="box"><h3>اختبار روكبورت للمشي <small>الجدول 11-14</small></h3><label>الوقت (دقيقة:ثانية) ${inp('rock', { w: '6em', ph: '12:30', im: 'decimal' })}</label>${out('rockb')}</section>
+    <section class="box"><h3>الجري 1.5 ميل <small>الجدولان 11-15 و11-16</small></h3><label>الوقت (دقيقة:ثانية) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label>${out('runb')}</section>
+
+    <h2 class="tsec" id="t12p">الفصل 12: تقييمات القوام والحركة</h2>
+    <p class="muted">اختاري ما لاحظتِه، فتظهر العضلات النشطة (إطالة) وغير النشطة (تقوية) من جداول الكتاب. ${c ? 'وفي النموذجين 5 و6 يظهر نفس الاقتراح تلقائيًا.' : ''}</p>
+    ${['stat', 'ohsa', 'sls', 'pp'].map(g => `<section class="box"><h3>${SOL_G[g]}</h3><div class="cbs">${grp(g)}</div>${out('sol_' + g)}</section>`).join('')}
+
+    <h2 class="tsec" id="t12x">الفصل 12: تقييمات الأداء</h2>
+    <section class="box"><h3>تقدير أقصى تكرار واحد (1RM): الصدر والقرفصاء <small>مخطط الملحق A</small></h3>
+      <p class="tip">بعد آخر مجموعة يكملها العميل (2–10 تكرارات)، أدخلي الوزن وعدد التكرارات.</p>
+      <table class="ft"><thead><tr><th>التمرين</th><th>الوزن المرفوع</th><th>الوحدة</th><th>التكرارات</th><th>1RM المقدّر</th></tr></thead><tbody>
+      ${[['bench', 'اختبار قياس قوة عضلات الصدر (Bench press)'], ['squat', 'تقييم قوة القرفصاء (Squat)']].map(([k, l]) => `<tr><td><b>${l}</b></td><td>${inp(k + '.w', { t: 'num', w: '5em' })}</td><td>${choice(k + '.u', [['kg', 'كجم'], ['lb', 'رطل']])}</td><td>${inp(k + '.r', { t: 'num', w: '4em' })}</td><td>${out('orm_' + k)}</td></tr>`).join('')}
+      </tbody></table><p class="np">الجدول الكامل: <a href="#/tables/orm_lb">بالرطل</a> · <a href="#/tables/orm_kg">بالكيلوغرام</a></p></section>
+    <section class="box"><h3>تقييمات أداء أخرى <small>لا توجد جداول معايير لها في الكتاب: تُسجل للمقارنة عند إعادة التقييم</small></h3>
+      <div class="grid2"><label>اختبار تمرين الضغط: التكرارات في 60 ثانية ${inp('pushup', { t: 'num', w: '5em' })}</label><label>الوثب العامودي (سم) ${inp('vj', { t: 'num', w: '5em' })}</label>
+      <label>الوثب الطويل (سم) ${inp('lj', { t: 'num', w: '5em' })}</label><label>LEFT (ثانية) ${inp('left', { t: 'num', w: '5em' })}</label>
+      <label>الجري 40 ياردة (ثانية) ${inp('y40', { t: 'num', w: '5em' })}</label><label>5-10-5 (ثانية) ${inp('shuttle', { t: 'num', w: '5em' })}</label></div>
+      ${c ? `<div class="hist">${out('hist')}</div>` : ''}</section>
+    ${sheetFoot('الحسابات من جداول الفصلين 11 و12 في الكتاب، ومخطط 1RM من الأكاديمية (الملحق A).')}
+  </article>`;
+  bind(() => { if (c) save(); calcTests(); }, () => vTests(c));
+  calcTests();
+}
+function calcTests(root = document) {
+  const d = CTX.d, sex = d.sex, age = num(d.age), o = (id, v) => { const e = root.querySelector('#o_' + id); if (e) e.innerHTML = v; };
+  const need = sex && isFinite(age) ? '' : '<small>أدخلي الجنس والعمر أعلاه</small>';
+  const b = clsBP(num(d.sbp), num(d.dbp)); o('bpc', b ? `<span class="pill c${b.c}">${b.k}</span> <small>${b.r}</small>` : '');
+  const bm = num(d.w) / Math.pow(num(d.h) / 100, 2);
+  if (isFinite(bm)) { const k = clsBMI(bm); o('bmi', `<b>${f2(bm)}</b>`); o('bmic', `<span class="pill c${k.c}">${k.k} · خطر ${k.r}</span>`); } else { o('bmi', ''); o('bmic', ''); }
+  const wa = num(d.waist), hp = num(d.hips);
+  if (isFinite(wa) && sex) { const r = T.waist[sex].find(x => wa < x[0]); o('wr', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('wr', isFinite(wa) ? need : '');
+  const whr = wa / hp;
+  if (isFinite(whr)) { o('whr', `<b>${f2(whr)}</b>`); if (sex) { const r = T.whr[sex].find(x => +whr.toFixed(2) <= x[0]); o('whrc', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('whrc', need); } else { o('whr', ''); o('whrc', ''); }
+  const ss = num(d.ssum);
+  if (isFinite(ss) && d.proto) { const r = bodyFat(d.proto, sex, age, ss); if (r) { const bf = r.bf, lo = sex === 'm' ? 10 : 20, hi = sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>`); } else { o('bf', ''); o('bfc', need); } } else { o('bf', ''); o('bfc', isFinite(ss) ? '<small>اختاري البروتوكول</small>' : ''); }
+  const y = ymcaRate(sex, age, num(d.ymca)); o('ymcab', num(d.ymca) ? (y ? bar(T.ymcaCats, y.i) + `<small>الفئة العمرية ${T.ymcaAges[y.ai]}</small>` : need || '<small>لا توجد معايير لهذا العمر</small>') : '');
+  const r = rockRate(sex, age, secs(d.rock)); o('rockb', d.rock ? (r ? bar(T.rockCats, r.i) + (r.out ? '<small class="warn">العمر خارج 30–69: التصنيف للاسترشاد فقط</small>' : '') : need) : '');
+  const u = runRate(sex, age, secs(d.run)); o('runb', d.run ? (u ? bar(T.runCats, u.i) + `<small>الفئة العمرية ${T.runAges[u.ai]}</small>` : need || '<small>لا توجد معايير لهذا العمر (20–69)</small>') : '');
+  ['stat', 'ohsa', 'sls', 'pp'].forEach(g => o('sol_' + g, solBox(Object.keys(SOL).filter(k => SOL[k].g === g && get(d, 'sol.' + k) === true))));
+  ['bench', 'squat'].forEach(k => {
+    const w = num(get(d, k + '.w')), n = Math.round(num(get(d, k + '.r'))), un = get(d, k + '.u') || 'kg';
+    if (!isFinite(w) || !isFinite(n)) { o('orm_' + k, ''); return; }
+    if (n < 1 || n > 10) { o('orm_' + k, '<small class="warn">الجدول من 2 إلى 10 تكرارات</small>'); return; }
+    const e = ORM.est(w, n), kg = un === 'kg' ? e : e * KG, lb = un === 'lb' ? e : e / KG;
+    o('orm_' + k, `<b>${f1(kg)} كجم</b> · <b>${Math.round(lb)} رطل</b>${n === 1 ? ' <small>(تكرار واحد = 1RM)</small>' : ''}`);
+  });
+  if (CTX.c) {
+    const L = [['pushup', 'الضغط'], ['vj', 'الوثب العامودي'], ['lj', 'الوثب الطويل'], ['left', 'LEFT'], ['y40', '40 ياردة'], ['shuttle', '5-10-5']];
+    const rows = CTX.c.a.filter(x => x.tests && L.some(([k]) => x.tests[k]));
+    o('hist', rows.length > 1 ? `<h4>المقارنة بين التقييمات</h4><table class="ft"><thead><tr><th>التاريخ</th>${L.map(x => `<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.date)}</td>${L.map(([k]) => `<td>${esc(x.tests[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '');
+  }
+}
+
 /* ---------- binding ---------- */
 function bind(after, rerender) {
   $$('[data-k]', app()).forEach(el => {
@@ -990,9 +1143,10 @@ const fsafe = s => String(s || '').replace(/[\\/:*?"<>|®]+/g, ' ').replace(/\s+
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   window.scrollTo(0, 0); PNAME = '';
-  if (p[0] === 'c' && p[1]) { const c = client(p[1]); if (!c) { location.hash = '#/'; return; } c.f = c.f || {}; return p[2] ? vForm(c, p[2]) : vClient(c); }
+  if (p[0] === 'c' && p[1]) { const c = client(p[1]); if (!c) { location.hash = '#/'; return; } c.f = c.f || {}; return p[2] === 'tests' ? vTests(c) : p[2] ? vForm(c, p[2]) : vClient(c); }
   if (p[0] === 'blank') return vBlank(p[1]);
   if (p[0] === 'tables') return vTables(p[1]);
+  if (p[0] === 'tests') return vTests(null);
   if (p[0] === 'settings') return vSettings();
   vClients();
 }
