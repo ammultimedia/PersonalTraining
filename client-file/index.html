@@ -998,7 +998,7 @@ function vClient(c) {
       <label>الطول (سم) ${inp('height', { t: 'num' })}</label><label>الوزن (كجم) ${inp('weight', { t: 'num' })}</label>
       <label class="span2">الهدف ${inp('goal')}</label></div></div>
     <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${VF.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>
-      <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
+      ${window.HW ? '' : `<p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>`}
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
     <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button></div>${pdfHelp()}</section>
