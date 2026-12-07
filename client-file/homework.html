@@ -980,10 +980,15 @@ function vClients() {
       <li>على الجهاز أو المتصفح الآخر: افتحي ملف العميل ← هنا ← <b>«⬆ استعادة من نسخة احتياطية»</b> ← اختاري الملف.</li>
       <li>إذا كان العميل موجودًا من قبل، يُسأل: استبداله أم لا.</li></ol>
       <div class="row"><button class="btn" id="expAll">💾 نسخة احتياطية لكل العملاء</button><label class="btn">⬆ استعادة من نسخة احتياطية<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
-    </details></section>`;
+    </details>
+    ${cs.length ? `<details class="dz np"><summary>حذف عميل</summary>
+      <p>يحذف العميل وكل بياناته من هذا المتصفح نهائيًا، ولا يمكن التراجع. إذا قد تحتاجينه لاحقًا، احفظي «نسخة احتياطية» أولًا (القسم أعلاه).</p>
+      <div class="row"><select class="f" id="delsel" aria-label="اختاري العميل"><option value="">اختاري العميل</option>${cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button class="btn danger" id="del">🗑 حذف العميل</button></div>
+    </details>` : ''}</section>`;
   $('#newc').onsubmit = e => { e.preventDefault(); const fdt = new FormData(e.target); const c = { id: uid(), kind: window.HW ? 'short' : 'full', name: fdt.get('name').trim(), sex: fdt.get('sex'), age: fdt.get('age'), created: today(), f: {}, a: [{ id: uid(), date: today(), body: {}, cardio: {} }] }; S.clients.unshift(c); save(1); location.hash = '#/c/' + c.id; };
   $('#expAll').onclick = () => dl(`ملف العميل - كل العملاء - ${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
   $('#imp').onchange = e => importFile(e.target.files[0]);
+  const dB = $('#del'); if (dB) dB.onclick = () => { const c = S.clients.find(x => x.id === $('#delsel').value); if (!c) return toast('اختاري العميل أولًا', 1); if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع.`)) { S.clients = S.clients.filter(x => x !== c); save(1); toast('تم الحذف'); route(); } };
 }
 function fd(c, id) { if (id === 'body' || id === 'cardio') { const a = cur(c); return a && a[id]; } return c.f && c.f[id]; }
 function cur(c) { if (!c.a || !c.a.length) c.a = [{ id: uid(), date: today(), body: {}, cardio: {} }]; return c.a.find(x => x.id === c.cur) || c.a[c.a.length - 1]; }
@@ -1010,16 +1015,8 @@ function vClient(c) {
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
     <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button></div>${pdfHelp()}
-    <details class="dz np"><summary>إدارة بيانات العميل: نسخة احتياطية أو حذف</summary>
-      <p><b>💾 نسخة احتياطية:</b> تنزّل ملفًا بصيغة JSON فيه كل بيانات العميل. <b>ليس للتسليم ولا للقراءة</b>، ولا يُفتح كملف عادي. يُستخدم فقط لاستعادة العميل:</p>
-      <ul><li>لنقل العميل إلى جهاز آخر أو متصفح آخر.</li><li>قبل مسح بيانات المتصفح، أو قبل حذف العميل.</li></ul>
-      <p><b>للاستعادة:</b> افتحي ملف العميل على الجهاز الجديد ← صفحة «العملاء» ← «النسخ الاحتياطي والاستعادة» ← «⬆ استعادة من نسخة احتياطية» ← اختاري الملف.</p>
-      <div class="row"><button class="btn" id="exp1">💾 حفظ نسخة احتياطية</button><button class="btn danger" id="del">🗑 حذف العميل</button></div>
-    </details>
     <div id="printall" class="printonly"></div>`;
   bind(() => { if (c.weight || c.height) { } });
-  $('#exp1').onclick = () => dl(`ملف العميل - ${fsafe(c.name)} - ${today()}.json`, { app: 'nasm-client-file', v: 1, client: c });
-  $('#del').onclick = () => { if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع. (احفظي «نسخة احتياطية» أولًا إذا قد تحتاجينه لاحقًا)`)) { S.clients = S.clients.filter(x => x !== c); save(1); location.hash = '#/'; } };
 }
 const CONSENT = 'أوافق على إجراء تقييمات الصحة واللياقة البدنية الموضحة في هذا الملف، وأقرّ بأن المعلومات التي قدّمتها صحيحة وكاملة حسب علمي. وأوافق على احتفاظ المدرب بهذه المعلومات لغرض تصميم برنامج التمرين ومتابعة التقدم، على أن تبقى سرية ولا تُشارك مع أي طرف دون موافقتي الكتابية.';
 
