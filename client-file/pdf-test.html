@@ -34,7 +34,7 @@
   .steps2{display:none!important}
   input.f[type=date][value=""]{color:transparent!important;-webkit-text-fill-color:transparent}
 }
-.pp{display:inline-block}</style>
+.pp{display:inline-block}.dz{margin-top:26px;border:1px dashed #C9D6E2;border-radius:12px;padding:8px 14px;background:#FAFCFE;font-size:14px}.dz summary{cursor:pointer;color:#5A7088;font-weight:700}.dz ul,.dz ol{padding-inline-start:20px;margin:6px 0}</style>
 <style>
 /*
 VOICE: a calm clinic clipboard for a personal trainer.
@@ -971,10 +971,16 @@ function vClients() {
   nav('clients');
   const cs = S.clients;
   app().innerHTML = `<section class="panel">${window.HW?HWBOX:''}<h1>العملاء</h1>
-    <p class="privacy">🔒 كل البيانات تُحفظ <b>في هذا المتصفح فقط</b> على جهازك، ولا تُرسل لأي خادم. للنسخ الاحتياطي أو النقل لجهاز آخر استخدمي «تصدير». ${S.trainer.name ? '' : '<a href="#/settings">أضيفي اسمك وشعارك أولًا ←</a>'}</p>
+    <p class="privacy">🔒 كل البيانات تُحفظ <b>في هذا المتصفح فقط</b> على جهازك، ولا تُرسل لأي خادم. للنسخ الاحتياطي أو النقل لجهاز آخر: «النسخ الاحتياطي والاستعادة» أسفل الصفحة. ${S.trainer.name ? '' : '<a href="#/settings">أضيفي اسمك وشعارك أولًا ←</a>'}</p>
     <form id="newc" class="newc"><input class="f" name="name" placeholder="اسم العميل" required aria-label="اسم العميل"><select class="f" name="sex" required aria-label="الجنس"><option value="">الجنس</option><option value="f">أنثى</option><option value="m">ذكر</option></select><input class="f" name="age" inputmode="numeric" placeholder="العمر" style="width:6em" aria-label="العمر"><button class="btn pri">+ عميل جديد</button></form>
     <div class="clist">${cs.length ? cs.map(c => { const K = kindOf(c), SF = scopeOf(c), done = SF.filter(f => R[f.id].status(fd(c, f.id)) === 2).length; return `<a class="ccard" href="#/c/${c.id}">${kindBadge(c)}<b>${esc(c.name)}</b><span>${sexL(c.sex)} · ${esc(c.age || '—')} سنة</span><span class="prog">${SF.map(f => `<i class="s${R[f.id].status(fd(c, f.id))}" title="${f.a}">${f.n}</i>`).join('')}</span><small>${done}/${SF.length} مكتمل · ${esc(R.parq.verdict(c.f.parq) || 'لم يبدأ PAR-Q+')}</small></a>`; }).join('') : '<p class="muted">لا يوجد عملاء بعد.</p>'}</div>
-    <div class="row"><button class="btn" id="expAll">⬇ تصدير كل العملاء</button><label class="btn">⬆ استيراد ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`;
+    <details class="dz np"><summary>النسخ الاحتياطي والاستعادة (نقل العملاء لجهاز آخر)</summary>
+      <p>البيانات محفوظة في هذا المتصفح فقط. لنقلها أو حمايتها:</p>
+      <ol><li><b>«💾 نسخة احتياطية لكل العملاء»</b>: تنزّل ملف JSON. احتفظي به (مثلًا في «الملفات» أو الدرايف). ليس للتسليم ولا للقراءة.</li>
+      <li>على الجهاز أو المتصفح الآخر: افتحي ملف العميل ← هنا ← <b>«⬆ استعادة من نسخة احتياطية»</b> ← اختاري الملف.</li>
+      <li>إذا كان العميل موجودًا من قبل، يُسأل: استبداله أم لا.</li></ol>
+      <div class="row"><button class="btn" id="expAll">💾 نسخة احتياطية لكل العملاء</button><label class="btn">⬆ استعادة من نسخة احتياطية<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    </details></section>`;
   $('#newc').onsubmit = e => { e.preventDefault(); const fdt = new FormData(e.target); const c = { id: uid(), kind: window.HW ? 'short' : 'full', name: fdt.get('name').trim(), sex: fdt.get('sex'), age: fdt.get('age'), created: today(), f: {}, a: [{ id: uid(), date: today(), body: {}, cardio: {} }] }; S.clients.unshift(c); save(1); location.hash = '#/c/' + c.id; };
   $('#expAll').onclick = () => dl(`ملف العميل - كل العملاء - ${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
   $('#imp').onchange = e => importFile(e.target.files[0]);
@@ -1003,11 +1009,17 @@ function vClient(c) {
       <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
-    <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button><button class="btn" id="exp1">💾 نسخة احتياطية من بيانات العميل</button><button class="btn danger" id="del">حذف العميل</button></div>${pdfHelp()}<p class="muted np" style="font-size:13px">«نسخة احتياطية» تحفظ بيانات العميل في ملف لنقلها إلى جهاز آخر أو متصفح آخر (عبر «استيراد»). ليست للتسليم.</p></section>
+    <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button></div>${pdfHelp()}
+    <details class="dz np"><summary>إدارة بيانات العميل: نسخة احتياطية أو حذف</summary>
+      <p><b>💾 نسخة احتياطية:</b> تنزّل ملفًا بصيغة JSON فيه كل بيانات العميل. <b>ليس للتسليم ولا للقراءة</b>، ولا يُفتح كملف عادي. يُستخدم فقط لاستعادة العميل:</p>
+      <ul><li>لنقل العميل إلى جهاز آخر أو متصفح آخر.</li><li>قبل مسح بيانات المتصفح، أو قبل حذف العميل.</li></ul>
+      <p><b>للاستعادة:</b> افتحي ملف العميل على الجهاز الجديد ← صفحة «العملاء» ← «النسخ الاحتياطي والاستعادة» ← «⬆ استعادة من نسخة احتياطية» ← اختاري الملف.</p>
+      <div class="row"><button class="btn" id="exp1">💾 حفظ نسخة احتياطية</button><button class="btn danger" id="del">🗑 حذف العميل</button></div>
+    </details>
     <div id="printall" class="printonly"></div>`;
   bind(() => { if (c.weight || c.height) { } });
   $('#exp1').onclick = () => dl(`ملف العميل - ${fsafe(c.name)} - ${today()}.json`, { app: 'nasm-client-file', v: 1, client: c });
-  $('#del').onclick = () => { if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع. (صدّري الملف أولًا إذا تحتاجينه)`)) { S.clients = S.clients.filter(x => x !== c); save(1); location.hash = '#/'; } };
+  $('#del').onclick = () => { if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع. (احفظي «نسخة احتياطية» أولًا إذا قد تحتاجينه لاحقًا)`)) { S.clients = S.clients.filter(x => x !== c); save(1); location.hash = '#/'; } };
 }
 const CONSENT = 'أوافق على إجراء تقييمات الصحة واللياقة البدنية الموضحة في هذا الملف، وأقرّ بأن المعلومات التي قدّمتها صحيحة وكاملة حسب علمي. وأوافق على احتفاظ المدرب بهذه المعلومات لغرض تصميم برنامج التمرين ومتابعة التقدم، على أن تبقى سرية ولا تُشارك مع أي طرف دون موافقتي الكتابية.';
 
