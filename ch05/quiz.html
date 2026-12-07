@@ -32,12 +32,13 @@ h1{color:#17324D;font-size:24px;margin:0 0 4px}
 .choose{cursor:pointer;border:1.5px solid #D3E5F1}.choose:hover{border-color:#17324D;background:#E6F3F7}
 .btn2{background:#17324D;margin-right:8px}
 .btn{font:inherit;font-size:15px;background:#E0592F;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;margin-top:12px}
-</style><style id="hidehome">@media print{#homeBtn{display:none!important}}</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a><div class="wrap">
+.tip{background:#F3F9FD;border:1px solid #D3E5F1;border-right:4px solid #0E9E8C;border-radius:10px;padding:10px 14px;margin:12px 0;color:#17324D}</style><style id="hidehome">@media print{#homeBtn{display:none!important}}</style></head><body><a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25)"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px;margin-inline-end:4px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>الرئيسية</a><div class="wrap">
 <h1>اختبار الفصل 5: الأجهزة العصبية والعظمية والعضلية</h1>
 <div class="sub">منهج CPT – NASM بالعربية · اختاري إجابة لكل سؤال، فيظهر التصحيح والشرح مباشرة.</div>
 <div id="start">
 <div class="card choose" id="realcard" onclick="if(DATA.real.length)go('real')"><div class="num">الخيار 1</div><div class="q">نموذج الاختبار الحقيقي</div><div>أسئلة امتحان الموقع بنفس الصياغة والخيارات والترتيب.</div></div>
-<div class="card choose" onclick="go('train')"><div class="num">الخيار 2</div><div class="q">اختبار تدريبي متغير</div><div id="tdesc">15 سؤالاً تُختار عشوائياً من بنك أسئلة الفصل، وتتغير الأسئلة وترتيب الخيارات في كل مرة.</div></div>
+<div class="card choose" onclick="go('train')"><div class="num">الخيار 2</div><div class="q">اختبار تدريبي ذكي</div><div id="tdesc">أسئلة من بنك الفصل. كل محاولة تعطيك أسئلة لم تظهر لك من قبل حتى تكملي البنك، ثم تبدأ بالأسئلة التي أخطأتِ فيها.</div></div>
+<div id="pstat" class="sub" style="text-align:center;margin:4px 0 16px"></div>
 </div>
 <div id="quiz" style="display:none">
 <div id="mode" class="sub" style="font-weight:700;color:#E0592F"></div>
@@ -54,10 +55,20 @@ if(!DATA.real.length){const r=document.getElementById('realcard');r.style.opacit
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function go(m){M=m;
 if(m==='real'){D={questions:DATA.real};document.getElementById('mode').textContent='نموذج الاختبار الحقيقي · '+DATA.real.length+(DATA.real.length>10?' سؤالاً':' أسئلة');}
-else{D={questions:shuf(DATA.pool).slice(0,DATA.n||15).map(x=>{const idx=shuf([0,1,2,3]);return {q:x.q,o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a),e:x.e,p:x.p};})};
-document.getElementById('mode').textContent='اختبار تدريبي متغير · '+(DATA.n||15)+' سؤالاً من بنك فيه '+DATA.pool.length+' سؤالاً';}
+else{const st=ld(),P=DATA.pool,sn=x=>st.seen.includes(x.q),un=shuf(P.filter(x=>!sn(x))),wr=shuf(P.filter(x=>sn(x)&&st.wrong.includes(x.q))),rs=shuf(P.filter(x=>sn(x)&&!st.wrong.includes(x.q)));const nw=Math.min((DATA.n||15),un.length);D={questions:un.concat(wr,rs).slice(0,(DATA.n||15)).map(x=>{const idx=shuf([0,1,2,3]);return {q:x.q,o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a),e:x.e,p:x.p};})};
+document.getElementById('mode').textContent='اختبار تدريبي · '+(DATA.n||15)+' سؤالاً'+(nw?' · منها '+qn(nw)+' لم تظهر لك من قبل':' · مراجعة: الأخطاء أولاً');}
 document.getElementById('start').style.display='none';document.getElementById('quiz').style.display='block';render();window.scrollTo(0,0);}
-function home(){document.getElementById('quiz').style.display='none';document.getElementById('start').style.display='block';window.scrollTo(0,0);}
+function qn(n){return n==1?'سؤال واحد':n==2?'سؤالان':n<=10?n+' أسئلة':n+' سؤالاً';}
+function an(n){return n==1?'محاولة واحدة':n==2?'محاولتين':n<=10?n+' محاولات':n+' محاولة';}
+const SK='ptq:'+location.pathname;
+function ld(){try{const s=JSON.parse(localStorage.getItem(SK)||'{}');const ok=new Set(DATA.pool.map(x=>x.q));return {seen:(s.seen||[]).filter(q=>ok.has(q)),wrong:(s.wrong||[]).filter(q=>ok.has(q))};}catch(e){return {seen:[],wrong:[]};}}
+function sv(s){try{localStorage.setItem(SK,JSON.stringify(s));}catch(e){}}
+function mark(q,ok){const s=ld();if(!s.seen.includes(q))s.seen.push(q);s.wrong=s.wrong.filter(x=>x!==q);if(!ok)s.wrong.push(q);sv(s);}
+function stat(){const s=ld(),N=DATA.pool.length,el=document.getElementById('pstat');if(!el)return;
+if(!s.seen.length){el.innerHTML='لم تبدئي بعد. كل محاولة تعطيك أسئلة جديدة حتى تكملي البنك كله ('+N+' سؤالاً).';return;}
+el.innerHTML='تقدّمك: ظهر لك <b>'+s.seen.length+'</b> من '+N+' سؤالاً'+(s.seen.length<N?' · بقي '+qn(N-s.seen.length):' · أكملتِ البنك كله')+' · أخطاء لم تُصحَّح بعد: <b>'+s.wrong.length+'</b> <button class="btn btn2" id="rst" style="margin:8px 6px 0;padding:6px 14px;font-size:14px" onclick="rst(this)">البدء من الصفر</button>';}
+function rst(b){if(b.dataset.c){try{localStorage.removeItem(SK);}catch(e){}stat();}else{b.dataset.c=1;b.textContent='اضغطي مرة أخرى للتأكيد';}}
+function home(){document.getElementById('quiz').style.display='none';document.getElementById('start').style.display='block';stat();window.scrollTo(0,0);}
 function render(){qs.innerHTML='';done=0;score=0;wrong=[];
 D.questions.forEach((x,i)=>{const c=document.createElement('div');c.className='card';
 c.innerHTML='<div class="num">سؤال '+(i+1)+'</div><div class="q">'+x.q+'</div>'+
@@ -67,7 +78,7 @@ c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(c,i,+b.dataset.j));qs.a
 document.getElementById('res').style.display='none';upd();}
 function pick(c,i,j){const x=D.questions[i];const bs=c.querySelectorAll('.opt');
 bs.forEach(b=>b.disabled=true);bs[x.a].classList.add('right');
-if(j===x.a)score++;else{bs[j].classList.add('wrong');wrong.push(i);}
+if(j===x.a)score++;else{bs[j].classList.add('wrong');wrong.push(i);}if(M==='train')mark(x.q,j===x.a);
 c.querySelector('.exp').classList.add('show');done++;upd();if(done===D.questions.length)finish();}
 function upd(){const n=D.questions.length;document.getElementById('cnt').textContent=done+' / '+n;
 document.getElementById('sc').textContent='الصحيح: '+score;document.getElementById('pi').style.width=(n?done/n*100:0)+'%';}
@@ -75,8 +86,10 @@ function finish(){const n=D.questions.length;const r=document.getElementById('re
 let h='<h2>نتيجتك: '+score+' / '+n+'</h2>';
 if(wrong.length){h+='<div>راجعي هذه الأسئلة:</div><ul>'+wrong.map(i=>'<li>سؤال '+(i+1)+' – '+D.questions[i].p+'</li>').join('')+'</ul>';}
 else h+='<div>ممتاز، كل الإجابات صحيحة.</div>';
-h+='<button class="btn" onclick="go(M)">'+(M==='train'?'اختبار جديد بأسئلة أخرى':'إعادة الاختبار')+'</button><button class="btn btn2" onclick="home()">العودة للبداية</button>';
+let nx='إعادة الاختبار';if(M==='train'){const s=ld(),N=DATA.pool.length,rem=N-s.seen.length;h+='<div class="tip">'+(rem>0?'بقي لك '+qn(rem).replace(/^(\d+)/,'<b>$1</b>')+' لم تريها بعد من أصل '+N+' (حوالي '+an(Math.ceil(rem/(DATA.n||15)))+'). جرّبي مرة أخرى لتكملي البنك.':'أكملتِ كل أسئلة البنك ('+N+' سؤالاً). '+(s.wrong.length?'بقي '+qn(s.wrong.length).replace(/^(\d+)/,'<b>$1</b>')+' أخطأتِ فيها، وستظهر أولاً في المحاولة القادمة.':'ولا توجد أخطاء معلّقة. ممتاز.'))+'</div>';nx=rem>0?'المحاولة التالية: أسئلة جديدة':(s.wrong.length?'محاولة جديدة: الأخطاء أولاً':'محاولة مراجعة');}
+h+='<button class="btn" onclick="go(M)">'+nx+'</button><button class="btn btn2" onclick="home()">العودة للبداية</button>';
 r.innerHTML=h;r.style.display='block';r.scrollIntoView({behavior:'smooth'});}
+stat();
 </script><script>/*LTR-RANGES*/(function(){var R=/(^|[^\w.–\-])(\d+(?:[.,:]\d+)*%?\s*[–\-\/]\s*\d+(?:[.,:]\d+)*%?)(?![\w%]|\s*[–\-]\s*\d)/g,B=/[–\-]\s*$/;
 function skip(p){return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(p.nodeName)||(p.closest&&p.closest('[dir=ltr],svg,[contenteditable],.noltr'))}
 function fix(root){if(!root||skip(root.nodeType==1?root:root.parentNode))return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){if(skip(n.parentNode))return 2;R.lastIndex=0;return R.test(n.data)?1:2}}),a=[],n;while(n=w.nextNode())a.push(n);
