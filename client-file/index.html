@@ -700,7 +700,15 @@ R.body = {
           : `<tr><td><b>${s.a}</b><small>${s.d}</small></td><td colspan="2">${inp('c.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td colspan="2">${inp('c.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td colspan="2">${out('ca_' + s.id)}</td></tr>`; }).join('')}
       </tbody></table>
       <div class="grid2"><span>خطر محيط الخصر (الجدول 11-3): ${out('wr')}</span><span>نسبة الخصر إلى الحوض (WHR) = الخصر ÷ الوركان (الحوض): ${out('whr')} ${out('whrc')}</span></div></section>
-      <section class="box"><h3>أداة لقياس سمك طيات الجلد (ملم) <span class="en">Skinfold measurements</span></h3>
+      <section class="box"><h3>نسبة دهون الجسم <span class="en">Body fat</span></h3>
+      <label>طريقة قياس الدهون: ${choice('fatm', [['cal', 'جهاز Caliper (طيات الجلد)'], ['bia', 'جهاز InBody']], { re: 1, def: 'cal' })}</label>`;
+    if (V('fatm') === 'bia' && !bl) {
+      h += `<label>نسبة الدهون من جهاز InBody (%): ${inp('bia', { t: 'num', w: '6em' })}</label>
+      <div class="grid2"><span><b>دهون الجسم %:</b> ${out('bf')}</span><span>${out('bfc')}</span></div>
+      <p class="tip">أرفقي صورة نتيجة InBody مع التسليم. InBody بديل عن طيات الجلد فقط: الطول والوزن ومحيطات الجسم تُسجَّل في أقسامها أعلاه. النسبة الصحية: الرجال 10% – 20%، النساء 20% – 30%.</p></section>`;
+      return h + sheetFoot('الحساب: جاكسون وبولوك (7 و3 مواقع) بمعادلات Jackson & Pollock مع معادلة Siri؛ دورنين ووميرسلي مطابق للجدول 11-10 في الكتاب. الكتاب يحيل لحساب النسبة إلى مصادر خارجية.');
+    }
+    h += `<h4>أداة لقياس سمك طيات الجلد (ملم) <span class="en">Skinfold measurements</span></h4>
       <label>البروتوكول: ${choice('proto', Object.entries(PROTO).map(([k, p]) => [k, p.a.replace('بروتوكول ', '')]), { re: 1 })}</label>
       <table class="ft ${bl ? 'circb' : 'circ'}"><thead><tr><th>الموقع</th><th>القياس 1</th><th>القياس 2</th><th>المتوسط</th></tr></thead><tbody>`;
     const pr = PROTO[V('proto')], need = pr && c.sex ? pr[c.sex] : null;
@@ -708,7 +716,7 @@ R.body = {
     h += `<tr class="sum"><td><b>المجموع</b></td><td colspan="2">${bl ? '' : '<small>مجموع متوسطات المواقع المطلوبة</small>'}</td><td>${out('ssum')}</td></tr></tbody></table>
       <div class="grid2"><span><b>دهون الجسم %:</b> ${out('bf')}</span><span>${out('bfc')}</span></div>
       <p class="tip">قياسان على الأقل لكل موقع والفرق بينهما 1–2 ملم. لا قياس بعد التمرين مباشرة، وتجنبي القياس للبدناء. النسبة الصحية: الرجال 10% – 20%، النساء 20% – 30%.</p>
-      <label class="np">أو نسبة الدهون من جهاز المعاوقة الكهربائية الحيوية (BIA) %: ${inp('bia', { t: 'num', w: '6em' })}</label></section>`;
+      ${bl ? `<label>أو نسبة الدهون من جهاز InBody / المعاوقة الكهربائية الحيوية (BIA) %: ${inp('bia', { t: 'num', w: '6em' })}</label>` : ''}</section>`;
     return h + sheetFoot('الحساب: جاكسون وبولوك (7 و3 مواقع) بمعادلات Jackson & Pollock مع معادلة Siri؛ دورنين ووميرسلي مطابق للجدول 11-10 في الكتاب. الكتاب يحيل لحساب النسبة إلى مصادر خارجية.');
   },
   calc(root = document) {
@@ -719,6 +727,7 @@ R.body = {
     if (isFinite(ca.waist) && c.sex) { const r = T.waist[c.sex].find(x => ca.waist < x[0]); o('wr', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('wr', c.sex ? '' : '<small>حدّدي الجنس</small>');
     const whr = ca.waist / ca.hips;
     if (isFinite(whr)) { o('whr', `<b>${f2(whr)}</b>`); if (c.sex) { const r = T.whr[c.sex].find(x => +whr.toFixed(2) <= x[0]); o('whrc', `<span class="pill c${r[2]}">${r[1]}</span>`); } } else { o('whr', ''); o('whrc', ''); }
+    if (d.fatm === 'bia') { const bf = num(d.bia); if (!isFinite(bf)) { o('bf', ''); o('bfc', ''); return; } const lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b> <small>(InBody)</small>`); o('bfc', c.sex ? `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>` : ''); return; }
     const pr = PROTO[d.proto]; let sum = 0, ok = !!(pr && c.sex);
     SKF.forEach(s => { const a = avg2(get(d, `s.${s.id}.1`), get(d, `s.${s.id}.2`)); o('sa_' + s.id, f1(a)); if (pr && c.sex && pr[c.sex].includes(s.id)) { if (isFinite(a)) sum += a; else ok = false; } });
     if (!pr) { o('ssum', ''); o('bf', ''); o('bfc', '<small>اختاري البروتوكول</small>'); return; }
@@ -728,7 +737,7 @@ R.body = {
     if (r) { const bf = r.bf, lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>${d.proto === 'dw4' && (num(c.age) < 17 || num(c.age) > 49) ? '<small class="warn"> دورنين ووميرسلي الأفضل لعمر 17–49</small>' : ''}`); }
     else { o('bf', ''); o('bfc', '<small>أكملي المواقع المطلوبة</small>'); }
   },
-  status(d) { return !d ? 0 : (d.w && d.h ? (d.proto ? 2 : 1) : (Object.keys(d).length > 2 ? 1 : 0)); }
+  status(d) { return !d ? 0 : (d.w && d.h ? ((d.proto || (d.fatm === 'bia' && d.bia)) ? 2 : 1) : (Object.keys(d).length > 2 ? 1 : 0)); }
 };
 
 /* ---- 4. Cardio ---- */
@@ -739,7 +748,7 @@ R.cardio = {
       <label>معدل ضربات القلب أثناء الراحة (نبضة/دقيقة) ${inp('rhr', { t: 'num', w: '6em' })}</label>
       <label>ضربات القلب القصوى (تقدير) ${inp('mhr', { t: 'num', w: '6em' })}</label>
       ${window.HW ? '' : `<label>ضغط الدم (ملم زئبق) <span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span></label>`}</div>
-      ${window.HW ? '<p class="tip hwn">ضغط الدم غير مطلوب في الواجب (يحتاج جهاز قياس الضغط). نبض الراحة يُقاس يدوياً من النبض الكعبري مع المؤقّت.</p>' : `<p>تصنيف ضغط الدم (الجدول 11-1): ${out('bpc')}</p>`}
+      ${window.HW ? '<p class="tip hwn np">نبض الراحة يُقاس يدوياً من النبض الكعبري مع المؤقّت. ضغط الدم غير مطلوب في الواجب.</p>' : `<p>تصنيف ضغط الدم (الجدول 11-1): ${out('bpc')}</p>`}
       <p class="tip np">RHR: بالنبض الكعبري، بالسبابة والوسطى، لمدة 60 ثانية (أدق وقت: صباحًا قبل النهوض). ضربات القلب القصوى: تُدخل يدويًا حاليًا، ويُضاف حسابها عند الفصل المختص.</p></section>
       <section class="box"><h3>اختبار الخطوة (YMCA 3-minute step test)</h3>${what('ymca')}
       <label>انتعاش معدل ضربات القلب (عدد النبضات خلال 60 ثانية): ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}
