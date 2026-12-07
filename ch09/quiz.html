@@ -36,7 +36,7 @@ h1{color:#17324D;font-size:24px;margin:0 0 4px}
 <h1>اختبار الفصل 9: التغذية</h1>
 <div class="sub">منهج CPT – NASM بالعربية · اختاري إجابة لكل سؤال، فيظهر التصحيح والشرح مباشرة.</div>
 <div id="start">
-<div class="card choose" onclick="go('real')"><div class="num">الخيار 1</div><div class="q">نموذج الاختبار الحقيقي</div><div>أسئلة امتحان الموقع بنفس الصياغة والخيارات والترتيب.</div></div>
+<div class="card choose" onclick="go('real')"><div class="num">الخيار 1</div><div class="q">اختبار الأكاديمية</div><div>الاختبار الأسبوعي للأكاديمية بنفس الصياغة والخيارات والترتيب.</div></div>
 <div class="card choose" onclick="go('train')"><div class="num">الخيار 2</div><div class="q">اختبار تدريبي ذكي</div><div>أسئلة من بنك الفصل (65 سؤالاً). كل محاولة تعطيك أسئلة لم تظهر لك من قبل حتى تكملي البنك، ثم تبدأ بالأسئلة التي أخطأتِ فيها.</div></div>
 <div id="pstat" class="sub" style="text-align:center;margin:4px 0 16px"></div>
 </div>
@@ -53,7 +53,7 @@ const L=['A','B','C','D'];let D={questions:[]},M='real',done=0,score=0,wrong=[];
 const qs=document.getElementById('qs');
 function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function go(m){M=m;
-if(m==='real'){D={questions:DATA.real};document.getElementById('mode').textContent='نموذج الاختبار الحقيقي · '+DATA.real.length+(DATA.real.length>10?' سؤالاً':' أسئلة');}
+if(m==='real'){D={questions:DATA.real};document.getElementById('mode').textContent='اختبار الأكاديمية · '+DATA.real.length+(DATA.real.length>10?' سؤالاً':' أسئلة');}
 else{const st=ld(),P=DATA.pool,sn=x=>st.seen.includes(x.q),un=shuf(P.filter(x=>!sn(x))),wr=shuf(P.filter(x=>sn(x)&&st.wrong.includes(x.q))),rs=shuf(P.filter(x=>sn(x)&&!st.wrong.includes(x.q)));const nw=Math.min(15,un.length);D={questions:un.concat(wr,rs).slice(0,15).map(x=>{const idx=shuf([0,1,2,3]);return {q:x.q,o:idx.map(k=>x.o[k]),a:idx.indexOf(x.a),e:x.e,p:x.p};})};
 document.getElementById('mode').textContent='اختبار تدريبي · '+15+' سؤالاً'+(nw?' · منها '+qn(nw)+' لم تظهر لك من قبل':' · مراجعة: الأخطاء أولاً');}
 document.getElementById('start').style.display='none';document.getElementById('quiz').style.display='block';render();window.scrollTo(0,0);}
