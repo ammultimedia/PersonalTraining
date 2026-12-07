@@ -529,7 +529,7 @@ function yn(k, o = {}) {
   return `<span class="yn">${[['y', 'نعم'], ['n', 'لا']].map(([x, l]) => `<label class="rb"><input type="radio" name="${n}" data-k="${k}" value="${x}"${v === x ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`).join('')}</span>`;
 }
 function choice(k, opts, o = {}) {
-  const v = V(k), n = 'r_' + k.replace(/\W/g, '_');
+  const v = V(k) || o.def, n = 'r_' + k.replace(/\W/g, '_');
   return `<span class="yn">${opts.map(([x, l]) => `<label class="rb"><input type="radio" name="${n}" data-k="${k}" value="${x}"${v === x ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`).join('')}</span>`;
 }
 function chk(k, l) { return `<label class="cb"><input type="checkbox" data-k="${k}"${V(k) === true ? ' checked' : ''}${ro()}><span>${l}</span></label>`; }
@@ -761,11 +761,11 @@ R.cardio = {
       <div class="grid2"><label>الوقت (min:sec) ${inp('rock', { w: '6em', ph: '12:30', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('rockhr', { t: 'num', w: '6em' })}</label></div>${out('rockb')}
       <p class="tip">مشي 1 ميل (1.6 كم) بأسرع ما يمكن، بدون جري. المعايير لعمر 30–69 (الجدول 11-14).</p></section>
       <section class="box"><h3>الجري مسافة 1.5 ميل (2.4 كم)</h3>${what('run')}
-      <div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1 })}</label></div>
+      <div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1, def: window.HW ? 'me' : 'c' })}</label></div>
       ${(V('runwho') || (window.HW ? 'me' : 'c')) === 'me' ? `<div class="grid2"><label>جنسي ${choice('runsex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>عمري ${inp('runage', { t: 'num', w: '5em' })}</label></div><p class="tip">التصنيف يُحسب بجنسك وعمرك أنتِ، لا العميل.</p>` : ''}
-      <div class="grid2"><label>الوقت (min:sec) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>
-      <div style="margin:6px 0">${chk('runfail', 'لم يكمل المسافة: النتيجة «فشل»')}</div>${out('runb')}
-      <p class="tip">اجري 1.5 ميل (2.4 كم) في أقل وقت ممكن، وسجّلي الوقت. لا يوجد وقت محدد للنجاح: التصنيف من الوقت حسب العمر والجنس. المعايير لعمر 20–69 (الجدولان 11-15 و11-16).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. إذا لم تكملي المسافة اختاري «فشل».</p>' : ''}</section>
+      <div class="grid2"><label>النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']])}</label></div>
+      <div class="grid2"><label>الوقت (min:sec) <small>اختياري: للتصنيف حسب الكتاب</small> ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>${out('runb')}
+      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. المطلوب: نجح أو فشل.</p>' : ''}</section>
       <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
@@ -783,11 +783,13 @@ R.cardio = {
     const y = ymcaRate(sex, age, num(d.ymca)); o('ymcab', num(d.ymca) ? (y ? bar(T.ymcaCats, y.i) + `<small>الفئة العمرية ${T.ymcaAges[y.ai]}</small>` : need || '<small>لا توجد معايير لهذا العمر</small>') : '');
     const r = rockRate(sex, age, secs(d.rock)); o('rockb', d.rock ? (r ? bar(T.rockCats, r.i) + (r.out ? '<small class="warn">العمر خارج 30–69: التصنيف للاسترشاد فقط</small>' : '') : need) : '');
     const me = (d.runwho || (window.HW ? 'me' : 'c')) === 'me', rs = me ? d.runsex : sex, ra = me ? num(d.runage) : age;
-    const u = runRate(rs, ra, secs(d.run)); o('runb', d.runfail === true ? '<span class="pill c3">فشل: لم يكمل المسافة</span>' : d.run ? (u ? bar(T.runCats, u.i) + `<small>الفئة العمرية ${T.runAges[u.ai]}</small>` : (rs && isFinite(ra) ? '<small>لا توجد معايير لهذا العمر (20–69)، أو الوقت غير مكتوب بصيغة min:sec</small>' : (me ? '<small>اختاري جنسك واكتبي عمرك</small>' : need))) : '');
+    const u = runRate(rs, ra, secs(d.run)), rr = d.runres || (d.runfail === true ? 'fail' : '');
+    const cls = d.run ? (u ? bar(T.runCats, u.i) + `<small>تصنيف الوقت حسب الكتاب · الفئة العمرية ${T.runAges[u.ai]}</small>` : (rs && isFinite(ra) ? '<small>لا توجد معايير لهذا العمر (20–69)، أو الوقت غير مكتوب بصيغة min:sec</small>' : (me ? '<small>للتصنيف: اختاري جنسك واكتبي عمرك</small>' : need))) : '';
+    o('runb', (rr === 'fail' ? '<span class="pill c4">فشل: توقف قبل إكمال المسافة</span>' : rr === 'pass' ? '<span class="pill c0">نجح: أكمل 1.5 ميل بدون توقف</span>' + cls : cls));
     const v = [16, 17, 18, 19, 20].map(m => num(get(d, 'vt2.' + m))).filter(isFinite);
     if (v.length) { const a = v.reduce((x, y) => x + y, 0) / v.length; o('vt2a', f1(a)); o('vt2', `<b>${Math.round(a * 0.95)}</b> نبضة/دقيقة` + (v.length < 5 ? ' <small>(أقل من 5 قراءات)</small>' : '')); } else { o('vt2a', ''); o('vt2', ''); }
   },
-  status(d) { return !d ? 0 : ['rhr', 'sbp', 'ymca', 'rock', 'run', 'runfail', 'vt1hr'].filter(k => d[k]).length >= 3 ? 2 : Object.keys(d).length > 1 ? 1 : 0; }
+  status(d) { return !d ? 0 : ['rhr', 'sbp', 'ymca', 'rock', 'run', 'runres', 'vt1hr'].filter(k => d[k]).length >= 3 ? 2 : Object.keys(d).length > 1 ? 1 : 0; }
 };
 
 /* ---- 5. Dynamic posture ---- */
