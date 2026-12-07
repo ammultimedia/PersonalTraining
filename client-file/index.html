@@ -540,6 +540,7 @@ function sheetHead(f, extra = '') {
 const sheetFoot = (x = '') => `<footer class="sf">${x ? `<p>${x}</p>` : ''}<p>${NASM_CREDIT}</p></footer>`;
 
 /* ================= FORMS ================= */
+const VF = window.HW ? FORMS.slice(0, 4) : FORMS;
 const R = {};
 
 /* ---- 1. PAR-Q+ ---- */
@@ -721,14 +722,14 @@ R.cardio = {
       <p class="tip np">RHR: بالنبض الكعبري، بالسبابة والوسطى، لمدة 60 ثانية (أدق وقت: صباحًا قبل النهوض). ضربات القلب القصوى: تُدخل يدويًا حاليًا، ويُضاف حسابها عند الفصل المختص.</p></section>
       <section class="box"><h3>اختبار الخطوة (YMCA 3-minute step test)</h3>
       <label>انتعاش معدل ضربات القلب (عدد النبضات خلال 60 ثانية): ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}
-      <p class="tip">صندوق 12 إنش (30 سم)، 96 خطوة/دقيقة لمدة 3 دقائق، ثم جس النبض الكعبري خلال 5 ثوانٍ والعد 60 ثانية (العد يبدأ من الصفر). الجدول 11-13.</p></section>
+      <p class="tip">صندوق 12 إنش (30 سم)، 96 خطوة/دقيقة لمدة 3 دقائق، ثم جس النبض الكعبري خلال 5 ثوانٍ والعد 60 ثانية (العد يبدأ من الصفر). الجدول 11-13.</p><p class="np"><a class="btn" href="ymca-timer.html" target="_blank">افتحي مؤقّت الاختبار بالصوت</a></p></section>
       <section class="box"><h3>اختبار روكبورت للمشي (Rockport walk test)</h3>
       <div class="grid2"><label>الوقت (دقيقة:ثانية) ${inp('rock', { w: '6em', ph: '12:30', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('rockhr', { t: 'num', w: '6em' })}</label></div>${out('rockb')}
       <p class="tip">مشي 1 ميل (1.6 كم) بأسرع ما يمكن، بدون جري. المعايير لعمر 30–69 (الجدول 11-14).</p></section>
       <section class="box"><h3>الجري مسافة 1.5 ميل (2.4 كم)</h3>
       <div class="grid2"><label>الوقت (دقيقة:ثانية) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>${out('runb')}
-      <p class="tip">للأعلى لياقة. المعايير لعمر 20–69 (الجدولان 11-15 و11-16).</p></section>
-      <section class="box"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
+      <p class="tip">للأعلى لياقة. المعايير لعمر 20–69 (الجدولان 11-15 و11-16).</p>${window.HW?'<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. إذا لم تكملي الجري اكتبي النتيجة: «فشل».</p>':''}</section>
+      <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
       <div class="grid5">${[16, 17, 18, 19, 20].map(m => `<label>الدقيقة ${m} ${inp('vt2.' + m, { t: 'num', w: '5em' })}</label>`).join('')}</div>
@@ -892,10 +893,10 @@ function sexL(s) { return s === 'f' ? 'أنثى' : s === 'm' ? 'ذكر' : '—';
 function vClients() {
   nav('clients');
   const cs = S.clients;
-  app().innerHTML = `<section class="panel"><h1>العملاء</h1>
+  app().innerHTML = `<section class="panel">${window.HW?HWBOX:''}<h1>العملاء</h1>
     <p class="privacy">🔒 كل البيانات تُحفظ <b>في هذا المتصفح فقط</b> على جهازك، ولا تُرسل لأي خادم. للنسخ الاحتياطي أو النقل لجهاز آخر استخدمي «تصدير». ${S.trainer.name ? '' : '<a href="#/settings">أضيفي اسمك وشعارك أولًا ←</a>'}</p>
     <form id="newc" class="newc"><input class="f" name="name" placeholder="اسم العميل" required aria-label="اسم العميل"><select class="f" name="sex" required aria-label="الجنس"><option value="">الجنس</option><option value="f">أنثى</option><option value="m">ذكر</option></select><input class="f" name="age" inputmode="numeric" placeholder="العمر" style="width:6em" aria-label="العمر"><button class="btn pri">+ عميل جديد</button></form>
-    <div class="clist">${cs.length ? cs.map(c => { const done = FORMS.filter(f => R[f.id].status(fd(c, f.id)) === 2).length; return `<a class="ccard" href="#/c/${c.id}"><b>${esc(c.name)}</b><span>${sexL(c.sex)} · ${esc(c.age || '—')} سنة</span><span class="prog">${FORMS.map(f => `<i class="s${R[f.id].status(fd(c, f.id))}" title="${f.a}">${f.n}</i>`).join('')}</span><small>${done}/8 مكتمل · ${esc(R.parq.verdict(c.f.parq) || 'لم يبدأ PAR-Q+')}</small></a>`; }).join('') : '<p class="muted">لا يوجد عملاء بعد.</p>'}</div>
+    <div class="clist">${cs.length ? cs.map(c => { const done = VF.filter(f => R[f.id].status(fd(c, f.id)) === 2).length; return `<a class="ccard" href="#/c/${c.id}"><b>${esc(c.name)}</b><span>${sexL(c.sex)} · ${esc(c.age || '—')} سنة</span><span class="prog">${VF.map(f => `<i class="s${R[f.id].status(fd(c, f.id))}" title="${f.a}">${f.n}</i>`).join('')}</span><small>${done}/${VF.length} مكتمل · ${esc(R.parq.verdict(c.f.parq) || 'لم يبدأ PAR-Q+')}</small></a>`; }).join('') : '<p class="muted">لا يوجد عملاء بعد.</p>'}</div>
     <div class="row"><button class="btn" id="expAll">⬇ تصدير كل العملاء</button><label class="btn">⬆ استيراد ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div></section>`;
   $('#newc').onsubmit = e => { e.preventDefault(); const fdt = new FormData(e.target); const c = { id: uid(), name: fdt.get('name').trim(), sex: fdt.get('sex'), age: fdt.get('age'), created: today(), f: {}, a: [{ id: uid(), date: today(), body: {}, cardio: {} }] }; S.clients.unshift(c); save(1); location.hash = '#/c/' + c.id; };
   $('#expAll').onclick = () => dl(`ملف العميل - كل العملاء - ${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
@@ -921,7 +922,7 @@ function vClient(c) {
       <label>العمر ${inp('age', { t: 'num' })}</label><label>الهاتف ${inp('phone', { im: 'tel' })}</label>
       <label>الطول (سم) ${inp('height', { t: 'num' })}</label><label>الوزن (كجم) ${inp('weight', { t: 'num' })}</label>
       <label class="span2">الهدف ${inp('goal')}</label></div></div>
-    <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${FORMS.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>
+    <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${VF.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>
       <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
@@ -949,9 +950,9 @@ function vForm(c, id) {
   const a = cur(c), isA = id === 'body' || id === 'cardio';
   PNAME = `ملف العميل - ${c.name} - ${f.n} ${f.a} - ${isA ? a.date : today()}`;
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
-    <nav class="stepper">${FORMS.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
+    <nav class="stepper">${VF.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
-    <div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < 7 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div></section>
+    <div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div></section>
     ${formSheet(c, id, 'edit')}`;
   bind(() => R[id].calc && R[id].calc(), () => vForm(c, id));
   R[id].calc && R[id].calc();
@@ -965,8 +966,8 @@ function vForm(c, id) {
 function printAll(c) {
   const html = `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${esc(S.trainer.name || '')}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
     <section class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p>${c.consent && c.consent.sig ? `<img class="psig" src="${c.consent.sig}" alt="توقيع">` : ''}<p>التاريخ: ${esc((c.consent && c.consent.date) || '')}</p></section>
-    <section class="box"><h3>ملخص</h3><ul>${FORMS.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
-    + FORMS.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
+    <section class="box"><h3>ملخص</h3><ul>${VF.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
+    + VF.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
   const w = $('#printall'); w.innerHTML = html; PNAME = `ملف العميل - ${c.name} - الملف كامل - ${today()}`;
   ['body', 'cardio'].forEach(id => { CTX = { mode: 'view', c, d: cur(c)[id] || {} }; const el = w.querySelector(`[data-form=${id}]`); if (el) calcIn(el, id); });
   hydrateSigs(w);
@@ -989,7 +990,7 @@ function vBlank(id) {
 const BLANKS = [
   { id: 'parq1', form: 'parq', part: 1, file: 'نموذج فارغ 1أ - PAR-Q الجزء الأول - الأسئلة العامة', n: '1أ', a: 'PAR-Q+ 2020: الجزء الأول: الأسئلة العامة', s: 'الأسئلة السبعة + إقرار المشارك' },
   { id: 'parq2', form: 'parq', part: 2, file: 'نموذج فارغ 1ب - PAR-Q الجزء الثاني - أسئلة المتابعة', n: '1ب', a: 'PAR-Q+ 2020: الجزء الثاني: أسئلة المتابعة', s: 'الأسئلة 1–10 + التوصيات + الإقرار' },
-  ...FORMS.slice(1).map(f => ({ id: f.id, form: f.id, file: BLANK_FILES[f.id], n: f.n, a: f.a, s: f.s }))
+  ...VF.slice(1).map(f => ({ id: f.id, form: f.id, file: BLANK_FILES[f.id], n: f.n, a: f.a, s: f.s }))
 ];
 
 function vTables(id) {
