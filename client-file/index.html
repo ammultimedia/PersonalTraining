@@ -990,8 +990,8 @@ function vClient(c) {
   nav('clients');
   const a = cur(c);
   CTX = { mode: 'edit', c, d: c };
-  app().innerHTML = `<section class="panel"><p class="crumb"><a href="#/">العملاء</a> ‹ ${esc(c.name)}</p>
-    <h1>${esc(c.name)} ${kindBadge(c)}</h1>${kindOf(c) === 'short' ? `<p class="muted">تقييم مختصر: النماذج 1–4 فقط. لتحويله إلى تقييم كامل أكملي النماذج 5–8 من <a href="index.html#/c/${c.id}">الملف الكامل</a>.</p>` : ''}
+  app().innerHTML = `<section class="panel"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ ${esc(c.name)}</p>
+    <h1>${esc(c.name)} ${kindBadge(c)}</h1>${kindOf(c) === 'short' ? `<p class="muted">تقييم مختصر: النماذج 1–4 فقط.${window.HW ? '' : ` لتحويله إلى تقييم كامل أكملي النماذج 5–8 من <a href="index.html#/c/${c.id}">الملف الكامل</a>.`}</p>` : ''}
     <div class="cgrid"><div class="box"><h3>بيانات العميل</h3><div class="grid2">
       <label>الاسم ${inp('name')}</label><label>الجنس <select class="f" data-k="sex"><option value="">—</option><option value="f"${c.sex === 'f' ? ' selected' : ''}>أنثى</option><option value="m"${c.sex === 'm' ? ' selected' : ''}>ذكر</option></select></label>
       <label>العمر ${inp('age', { t: 'num' })}</label><label>الهاتف ${inp('phone', { im: 'tel' })}</label>
@@ -1021,7 +1021,7 @@ function vForm(c, id) {
   const i = FORMS.findIndex(f => f.id === id), f = FORMS[i];
   const a = cur(c), isA = id === 'body' || id === 'cardio';
   PNAME = `ملف العميل - ${c.name} - ${f.n} ${f.a} - ${isA ? a.date : today()}`;
-  app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
+  app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
     <nav class="stepper">${VF.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
     <div class="row"><button class="btn pri" data-dl="${id}" data-c="${c.id}">⬇ حفظ PDF / طباعة</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div>${pdfHelp()}</section>
@@ -1110,7 +1110,7 @@ function vTests(c) {
   PNAME = c ? `ملف العميل - ${c.name} - الاختبارات - ${a.date}` : 'الاختبارات - حاسبة النتائج';
   const ck = (k, l) => chk('sol.' + k, l);
   const grp = g => Object.entries(SOL).filter(([, s]) => s.g === g).map(([k, s]) => ck(k, s.a)).join('');
-  app().innerHTML = `<section class="panel np">${c ? `<p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ الاختبارات</p>` : ''}<h1>الاختبارات${c ? ': ' + esc(c.name) : ''}</h1>
+  app().innerHTML = `<section class="panel np">${c ? `<p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ الاختبارات</p>` : ''}<h1>الاختبارات${c ? ': ' + esc(c.name) : ''}</h1>
     <p>${c ? `النتائج تُحفظ في ملف العميل ضمن تقييم <b>${esc(a.date)}</b>. الجنس والعمر من بيانات العميل.` : 'أدخلي الأرقام فتظهر النتيجة من جداول الكتاب مباشرة، بدون عميل. لا شيء يُحفظ في هذه الصفحة. لحفظ النتائج افتحي العميل ثم «الاختبارات».'}</p>
     <div class="row"><button class="btn pri" data-dl="page">⬇ حفظ PDF / طباعة</button>${c ? `<a class="btn" href="#/c/${c.id}">→ ملف العميل</a>` : ''}</div>
     <nav class="tjump"><button type="button" data-jump="t11">الفصل 11: الصحة واللياقة</button><button type="button" data-jump="t12p">الفصل 12: القوام والحركة</button><button type="button" data-jump="t12x">الفصل 12: الأداء و1RM</button></nav></section>
