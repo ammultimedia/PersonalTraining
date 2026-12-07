@@ -28,8 +28,8 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summar
 .bar{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.bar span{flex:1 1 auto;text-align:center;font-size:13px;padding:6px 4px;border-radius:8px;background:var(--sky);border:1px solid var(--line)}
 .bar span.on{background:var(--teal2);color:#fff;border-color:var(--teal2);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<a href="../index.html" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:9px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(23,50,77,.25)">الرئيسية</a>
+.nav{display:flex;flex-direction:column;gap:6px}.nav a{color:var(--teal2);font-weight:700;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line)}.nav a:last-child{border-bottom:0}#svm a{color:var(--teal2);font-weight:700}</style><style>@media print{#homeBtn{display:none!important}}</style></head><body>
+<a href="../index.html#ch11" id="homeBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;background:#0B7F71;color:#fff;text-decoration:none;font:700 15px 'Noto Naskh Arabic',serif;padding:9px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(23,50,77,.25)">الرئيسية</a>
 <div class="wrap">
 <header>
   <div class="ym" dir="ltr">YMCA</div>
@@ -39,8 +39,10 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summar
 </header>
 
 <section id="setup" class="card">
+  <div class="row"><label style="flex:1">العميل من ملف العميل (اختياري)
+      <select id="cl"><option value="">بدون ربط بعميل</option></select></label></div>
   <div class="row">
-    <label>العميل
+    <label>الجنس
       <select id="sex"><option value="f">أنثى</option><option value="m">ذكر</option></select></label>
     <label>العمر <input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="مثلاً 35"></label>
   </div>
@@ -80,9 +82,16 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summar
   <h2>كم نبضة عددتِ خلال 60 ثانية؟</h2>
   <div class="row"><label>عدد النبضات <input id="hr" type="number" inputmode="numeric" min="30" max="220"></label></div>
   <div id="res"></div>
-  <p class="note">الخطوة التالية: تهدئة للعميل. سجّلي الرقم في نموذج «تقييم الجهاز القلبي التنفسي».</p>
+  <p class="note">الخطوة التالية: تهدئة للعميل.</p>
+  <div id="savebox"></div>
   <div class="btns"><button id="again" class="ghost">اختبار جديد</button></div>
 </section>
+
+<nav class="nav card" id="navbox"><b>انتقلي إلى</b>
+  <a href="homework.html">الواجب: التقييمات مع عميل</a>
+  <a href="index.html">ملف العميل للقياسات</a>
+  <a href="../index.html#ch11">الفصل 11 في الصفحة الرئيسية</a>
+</nav>
 </div>
 <script>const T={cats:['ممتاز','جيد','فوق المتوسط','متوسط','أقل من المتوسط','ضعيف','ضعيف جدًا'],ages:['18–25','26–35','36–45','46–55','56–65','65+'],
 m:[[[50,76],[51,76],[49,76],[56,82],[60,77],[59,81]],[[79,84],[79,85],[80,88],[87,93],[86,94],[87,92]],[[88,93],[88,94],[92,88],[95,101],[97,100],[94,102]],[[95,100],[96,102],[100,105],[103,111],[103,109],[104,110]],[[102,107],[104,110],[108,113],[113,119],[111,117],[114,118]],[[111,119],[114,121],[116,124],[121,126],[119,128],[121,126]],[[124,157],[126,161],[130,163],[131,159],[131,154],[130,151]]],
@@ -120,7 +129,7 @@ async function start(){
   if($('beat').checked){const iv=60/BPM;for(let i=0;i<STEP*BPM/60;i++){const at=t0+PRE+i*iv;const up=(i%4)<2;tone(at,up?1046:659,.09,i%4===0?.5:.32);}}
   events.forEach(ev=>{if(ev[2])chime(t0+ev[0]);});
   events.forEach(ev=>ev.done=false);
-  running=true;$('setup').classList.add('hidden');$('done').classList.add('hidden');$('run').classList.remove('hidden');
+  running=true;$('setup').classList.add('hidden');$('navbox').classList.add('hidden');$('done').classList.add('hidden');$('run').classList.remove('hidden');
   try{lock=await navigator.wakeLock.request('screen');}catch(e){}
   loop(total);}
 function fmt(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
@@ -136,8 +145,8 @@ function loop(total){
   if(el>=total){finish();return;}
   raf=requestAnimationFrame(()=>loop(total));}
 function cleanup(){running=false;cancelAnimationFrame(raf);try{ctx&&ctx.close();}catch(e){}ctx=null;try{lock&&lock.release();}catch(e){}lock=null;}
-function finish(){cleanup();$('run').classList.add('hidden');$('done').classList.remove('hidden');$('hr').value='';$('res').innerHTML='';$('hr').focus();}
-function stop(){cleanup();try{speechSynthesis.cancel();}catch(e){}$('run').classList.add('hidden');$('setup').classList.remove('hidden');}
+function finish(){cleanup();$('run').classList.add('hidden');$('done').classList.remove('hidden');$('navbox').classList.remove('hidden');$('hr').value='';$('res').innerHTML='';$('hr').focus();}
+function stop(){cleanup();try{speechSynthesis.cancel();}catch(e){}$('run').classList.add('hidden');$('setup').classList.remove('hidden');$('navbox').classList.remove('hidden');}
 function rate(){
   const hr=+$('hr').value,age=+$('age').value,sx=$('sex').value;
   if(!hr){$('res').innerHTML='';return;}
@@ -149,4 +158,22 @@ function rate(){
 $('start').onclick=start;$('stop').onclick=stop;$('again').onclick=()=>{$('done').classList.add('hidden');$('setup').classList.remove('hidden');};
 $('hr').oninput=rate;
 $('test').onclick=async()=>{ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();const n=ctx.currentTime+.05;for(let i=0;i<4;i++)tone(n+i*.625,i<2?1046:659,.09,.4);say(W('فوق، فوق، تحت، تحت','فوق، فوق، تحت، تحت'));setTimeout(()=>{try{ctx.close()}catch(e){};ctx=null},3500);};
+
+/* ---- link with the client file (same site, same browser storage) ---- */
+const CK='nasm_client_file_v1';
+function cfLoad(){try{return JSON.parse(localStorage.getItem(CK))||null}catch(e){return null}}
+function cfClients(){const s=cfLoad();return s&&s.clients||[]}
+(function(){const sel=$('cl');cfClients().forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o)});
+  if(sel.options.length<2)sel.closest('.row').style.display='none';
+  sel.onchange=()=>{const c=cfClients().find(x=>x.id===sel.value);if(!c)return;if(c.sex)$('sex').value=c.sex;if(c.age)$('age').value=c.age;};})();
+function saveBox(){const id=$('cl').value,box=$('savebox');const c=cfClients().find(x=>x.id===id);
+  if(!c){box.innerHTML='<p class="note">سجّلي الرقم في نموذج «تقييم الجهاز القلبي التنفسي». لربط النتيجة تلقائياً اختاري العميل قبل بدء الاختبار.</p>';return;}
+  box.innerHTML='<div class="btns"><button id="sv" class="go">حفظ النتيجة في ملف '+c.name.replace(/[<>&]/g,'')+'</button></div><p id="svm" class="note"></p>';
+  $('sv').onclick=()=>{const hr=+$('hr').value;if(!hr){$('svm').textContent='اكتبي عدد النبضات أولاً.';return;}
+    const s=cfLoad();const cc=s&&s.clients.find(x=>x.id===id);if(!cc){$('svm').textContent='لم أجد العميل.';return;}
+    if(!cc.a||!cc.a.length)cc.a=[{id:Math.random().toString(36).slice(2),date:new Date().toISOString().slice(0,10),body:{},cardio:{}}];
+    const a=cc.a.find(x=>x.id===cc.cur)||cc.a[cc.a.length-1];a.cardio=a.cardio||{};a.cardio.ymca=String(hr);
+    try{localStorage.setItem(CK,JSON.stringify(s));$('svm').innerHTML='تم الحفظ. <a href="homework.html#/c/'+id+'/cardio">افتحي نموذج الجهاز القلبي التنفسي في الواجب</a> أو <a href="index.html#/c/'+id+'/cardio">في ملف العميل</a>.';}
+    catch(e){$('svm').textContent='تعذّر الحفظ في المتصفح.';}};}
+const _fin=finish;finish=function(){_fin();saveBox();};
 </script></body></html>
