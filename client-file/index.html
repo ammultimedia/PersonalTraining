@@ -738,8 +738,8 @@ R.cardio = {
     let h = sheetHead(f) + `<section class="box"><div class="grid3">
       <label>معدل ضربات القلب أثناء الراحة (نبضة/دقيقة) ${inp('rhr', { t: 'num', w: '6em' })}</label>
       <label>ضربات القلب القصوى (تقدير) ${inp('mhr', { t: 'num', w: '6em' })}</label>
-      <label>ضغط الدم (ملم زئبق) <span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span></label></div>
-      <p>تصنيف ضغط الدم (الجدول 11-1): ${out('bpc')}</p>
+      ${window.HW ? '' : `<label>ضغط الدم (ملم زئبق) <span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span></label>`}</div>
+      ${window.HW ? '<p class="tip hwn">ضغط الدم غير مطلوب في الواجب (يحتاج جهاز قياس الضغط). نبض الراحة يُقاس يدوياً من النبض الكعبري مع المؤقّت.</p>' : `<p>تصنيف ضغط الدم (الجدول 11-1): ${out('bpc')}</p>`}
       <p class="tip np">RHR: بالنبض الكعبري، بالسبابة والوسطى، لمدة 60 ثانية (أدق وقت: صباحًا قبل النهوض). ضربات القلب القصوى: تُدخل يدويًا حاليًا، ويُضاف حسابها عند الفصل المختص.</p></section>
       <section class="box"><h3>اختبار الخطوة (YMCA 3-minute step test)</h3>${what('ymca')}
       <label>انتعاش معدل ضربات القلب (عدد النبضات خلال 60 ثانية): ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}
