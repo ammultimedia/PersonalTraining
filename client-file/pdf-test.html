@@ -1014,7 +1014,7 @@ function vClient(c) {
       <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
-    <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button></div>${pdfHelp()}
+    <div class="row"><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ حفظ PDF / طباعة: الملف كاملًا</button></div>${pdfHelp()}</section>
     <div id="printall" class="printonly"></div>`;
   bind(() => { if (c.weight || c.height) { } });
 }
