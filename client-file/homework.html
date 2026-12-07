@@ -1050,6 +1050,7 @@ function vForm(c, id) {
 }
 function allHtml(c) {
   return `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${esc(S.trainer.name || '')}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
+    <section class="box"><h3>بيانات العميل</h3><div class="grid2">${[['الاسم', c.name], ['الجنس', sexL(c.sex)], ['العمر', c.age], ['الهاتف', c.phone], ['الطول (سم)', c.height], ['الوزن (كجم)', c.weight], ['الهدف', c.goal]].map(([l, v]) => `<label${l === 'الهدف' ? ' class="span2"' : ''}>${l} <input class="f" value="${esc(v || '')}" readonly></label>`).join('')}</div></section>
     <section class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p>${c.consent && c.consent.sig ? `<img class="psig" src="${c.consent.sig}" alt="توقيع">` : ''}<p>التاريخ: ${esc((c.consent && c.consent.date) || '')}</p></section>
     <section class="box"><h3>ملخص</h3><ul>${VF.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
     + VF.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
