@@ -1057,10 +1057,10 @@ function allHtml(c) {
 }
 function printAll(c) {
   const html = allHtml(c);
-  const w = $('#printall'); w.innerHTML = html; PNAME = `ملف العميل - ${c.name} - الملف كامل - ${today()}`;
+  const w = $('#printall'); w.innerHTML = html; PNAME = `ملف العميل - ${c.name} - ${kindOf(c) === 'short' ? 'تقييم مختصر' : 'تقييم كامل'} - ${today()}`;
   ['body', 'cardio'].forEach(id => { CTX = { mode: 'view', c, d: cur(c)[id] || {} }; const el = w.querySelector(`[data-form=${id}]`); if (el) calcIn(el, id); });
   hydrateSigs(w);
-  document.body.classList.add('pall'); window.print();
+  document.body.classList.add('pall'); doPrint();
 }
 function calcIn(root, id) { R[id].calc(root); }
 
@@ -1228,7 +1228,10 @@ function hydrateSigs(root) {
 /* ---------- file names for print / save as PDF ---------- */
 let PNAME = '';
 const fsafe = s => String(s || '').replace(/[\\/:*?"<>|®]+/g, ' ').replace(/\s+/g, ' ').trim();
-(() => { let old = ''; addEventListener('beforeprint', () => { if (PNAME) { old = document.title; document.title = fsafe(PNAME); } }); addEventListener('afterprint', () => { if (old) { document.title = old; old = ''; } }); })();
+const T0 = document.title; let tT;
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `الساعة ${z(d.getHours())}.${z(d.getMinutes())}`; };
+function doPrint() { clearTimeout(tT); if (PNAME) document.title = fsafe(`${PNAME} - ${stamp()}`); window.print(); tT = setTimeout(() => document.title = T0, 60000); }
+addEventListener('afterprint', () => { clearTimeout(tT); tT = setTimeout(() => document.title = T0, 1500); });
 
 /* ---------- router ---------- */
 function route() {
@@ -1255,7 +1258,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-dl]'); if (!b) { if (document.body.classList.contains('pall')) endPall(); return; }
   e.preventDefault();
   if (b.dataset.dl === 'all') { const c = S.clients.find(x => x.id === b.dataset.c); if (c) printAll(c); return; }
-  syncVals(); window.print();
+  syncVals(); doPrint();
 }, true);
 
 function syncVals(root = document) {
