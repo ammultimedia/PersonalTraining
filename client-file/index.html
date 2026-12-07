@@ -751,7 +751,7 @@ R.cardio = {
       <div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1, def: window.HW ? 'me' : 'c' })}</label></div>
       ${(V('runwho') || (window.HW ? 'me' : 'c')) === 'me' ? `<div class="grid2"><label>جنسي ${choice('runsex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>عمري ${inp('runage', { t: 'num', w: '5em' })}</label></div><p class="tip">التصنيف يُحسب بجنسك وعمرك أنتِ، لا العميل.</p>` : ''}
       <div class="grid2"><label>1. النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']], { re: 1 })}</label></div>
-      ${V('runres') === 'pass' ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>` : ''}${out('runb')}
+      ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>` : ''}${out('runb')}
       <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. المطلوب: نجح أو فشل.</p>' : ''}</section>
       <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
@@ -953,7 +953,7 @@ function vClient(c) {
       <p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
-    <div class="row"><button class="btn pri" id="pall">🖨 طباعة ملف العميل كاملًا</button><button class="btn" id="exp1">⬇ تصدير ملف العميل</button><button class="btn danger" id="del">حذف العميل</button></div></section>
+    <div class="row"><button class="btn pri" id="pall">🖨 طباعة ملف العميل كاملًا</button><button class="btn pri" data-dl="all" data-c="${c.id}">⬇ تنزيل PDF للملف كاملًا</button><button class="btn" id="exp1">⬇ تصدير ملف العميل</button><button class="btn danger" id="del">حذف العميل</button></div></section>
     <div id="printall" class="printonly"></div>`;
   bind(() => { if (c.weight || c.height) { } });
   $('#exp1').onclick = () => dl(`ملف العميل - ${fsafe(c.name)} - ${today()}.json`, { app: 'nasm-client-file', v: 1, client: c });
@@ -979,7 +979,7 @@ function vForm(c, id) {
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">العملاء</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
     <nav class="stepper">${VF.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
-    <div class="row"><button class="btn pri" onclick="window.print()">🖨 طباعة / PDF</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div></section>
+    <div class="row"><button class="btn pri" data-dl="${id}" data-c="${c.id}">⬇ تنزيل PDF</button><button class="btn" onclick="window.print()">🖨 طباعة</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div></section>
     ${formSheet(c, id, 'edit')}`;
   bind(() => R[id].calc && R[id].calc(), () => vForm(c, id));
   R[id].calc && R[id].calc();
@@ -990,11 +990,14 @@ function vForm(c, id) {
     $('#anew').onclick = () => { const n = { id: uid(), date: today(), body: {}, cardio: {} }; c.a.push(n); c.cur = n.id; save(1); vForm(c, id); };
   }
 }
-function printAll(c) {
-  const html = `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${esc(S.trainer.name || '')}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
+function allHtml(c) {
+  return `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${esc(S.trainer.name || '')}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
     <section class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p>${c.consent && c.consent.sig ? `<img class="psig" src="${c.consent.sig}" alt="توقيع">` : ''}<p>التاريخ: ${esc((c.consent && c.consent.date) || '')}</p></section>
     <section class="box"><h3>ملخص</h3><ul>${VF.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
     + VF.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
+}
+function printAll(c) {
+  const html = allHtml(c);
   const w = $('#printall'); w.innerHTML = html; PNAME = `ملف العميل - ${c.name} - الملف كامل - ${today()}`;
   ['body', 'cardio'].forEach(id => { CTX = { mode: 'view', c, d: cur(c)[id] || {} }; const el = w.querySelector(`[data-form=${id}]`); if (el) calcIn(el, id); });
   hydrateSigs(w);
@@ -1180,6 +1183,47 @@ function route() {
   vClients();
 }
 load(); window.addEventListener('hashchange', route); route();
+
+/* ---------- direct PDF download (works where window.print does not: phones, in-app browsers) ---------- */
+let LIBS = null;
+const addJs = src => new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+function loadLibs() { return LIBS || (LIBS = Promise.all([addJs('lib/html2canvas.min.js'), addJs('lib/jspdf.umd.min.js')]).catch(e => { LIBS = null; throw e; })); }
+async function savePDF(c, what, btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'جارٍ تجهيز PDF…';
+  const W = 760, MM = 8, PW = 210 - 2 * MM, PH = 297 - 2 * MM, PAGE = Math.floor(W * PH / PW);
+  const hold = document.createElement('div'); hold.style.cssText = `position:absolute;left:0;top:0;width:${W}px;z-index:-1;opacity:1;pointer-events:none`;
+  const box = document.createElement('div'); box.style.cssText = `width:${W}px;background:#fff;direction:rtl`; hold.appendChild(box);
+  let name;
+  if (what === 'all') { box.innerHTML = allHtml(c); name = `ملف العميل - ${c.name} - الملف كامل - ${today()}`; }
+  else { const f = FORMS.find(x => x.id === what), a = cur(c); box.innerHTML = formSheet(c, what, 'view'); name = `ملف العميل - ${c.name} - ${f.n} ${f.a} - ${(what === 'body' || what === 'cardio') ? a.date : today()}`; }
+  document.body.appendChild(hold);
+  try {
+    ['body', 'cardio'].forEach(id => { const el = box.querySelector(`[data-form=${id}]`); if (el) { CTX = { mode: 'view', c, d: cur(c)[id] || {} }; calcIn(el, id); } });
+    hydrateSigs(box);
+    box.querySelectorAll('.np,.what').forEach(e => e.remove());
+    await loadLibs(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' }); let first = true;
+    const shot = async pg => {
+      const cv = await window.html2canvas(pg, { scale: 2, backgroundColor: '#ffffff', useCORS: true, scrollX: -window.scrollX, scrollY: -window.scrollY, windowWidth: document.documentElement.clientWidth });
+      let w = PW, h = cv.height * PW / cv.width; if (h > PH) { w = w * PH / h; h = PH; }
+      if (!first) pdf.addPage(); first = false;
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', MM + (PW - w) / 2, MM, w, h);
+    };
+    for (const sh of [...box.children]) {
+      const blocks = [...sh.children]; let pg = null;
+      const fresh = () => { const p = sh.cloneNode(false); p.style.cssText = `width:${W}px;box-sizing:border-box;margin:0;box-shadow:none;border-radius:0`; hold.appendChild(p); return p; };
+      pg = fresh();
+      for (const bl of blocks) {
+        pg.appendChild(bl);
+        if (pg.scrollHeight > PAGE && pg.children.length > 1) { pg.removeChild(bl); await shot(pg); pg.remove(); pg = fresh(); pg.appendChild(bl); }
+      }
+      if (pg.children.length) await shot(pg); pg.remove();
+    }
+    pdf.save(name.replace(/[\\/:*?"<>|]/g, '-') + '.pdf');
+  } catch (e) { console.error(e); alert('تعذّر إنشاء PDF. جرّبي زر «طباعة» ثم «حفظ كـ PDF».'); }
+  finally { hold.remove(); btn.disabled = false; btn.textContent = old; }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (!b) return; const c = S.clients.find(x => x.id === b.dataset.c); if (c) savePDF(c, b.dataset.dl, b); });
 </script>
 <script>/*LTR-RANGES*/(function(){var R=/(^|[^\w.–\-])(\d+(?:[.,:]\d+)*%?\s*[–\-\/]\s*\d+(?:[.,:]\d+)*%?)(?![\w%]|\s*[–\-]\s*\d)/g,B=/[–\-]\s*$/;
 function skip(p){return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(p.nodeName)||(p.closest&&p.closest('[dir=ltr],svg,[contenteditable],.noltr'))}
