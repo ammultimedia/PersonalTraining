@@ -710,8 +710,9 @@ function runRate(sex, age, s) {
   const ai = Math.min(4, Math.floor((age - 20) / 10)); const tb = T.run[sex]; let i = tb.findIndex(r => s <= rangeHi(r[ai])); if (i < 0) i = 5; return { i, ai };
 }
 function bar(cats, i, good = 'خضراء') {
-  const P = [[18, 168, 154], [76, 191, 122], [166, 207, 74], [242, 193, 78], [243, 154, 75], [239, 107, 87], [224, 70, 90]], col = t => P[Math.round(t * (P.length - 1))];
-  return `<div class="rbar">${cats.map((c, k) => { const [r, g, b] = col(cats.length > 1 ? k / (cats.length - 1) : 0); return `<span class="${k === i ? 'on' : ''}" style="--c:${r},${g},${b};--t:${0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#17324D' : '#fff'}">${c}</span>`; }).join('')}</div>`;
+  // colour by the rating's meaning, so the same label has the same colour in every test
+  const M = {'ممتاز جدًا':[40,132,196],'ممتاز':[18,168,154],'جيد':[76,191,122],'فوق المتوسط':[166,207,74],'متوسط':[242,193,78],'أقل من المتوسط':[243,154,75],'مقبول':[243,154,75],'ضعيف':[239,107,87],'ضعيف جدًا':[200,52,78]};
+  return `<div class="rbar">${cats.map((c, k) => { const [r, g, b] = M[c] || [150,160,170]; return `<span class="${k === i ? 'on' : ''}" style="--c:${r},${g},${b};--t:${0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#17324D' : '#fff'}">${c}</span>`; }).join('')}</div>`;
 }
 
 /* ---- 3. Body composition ---- */
