@@ -148,7 +148,7 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
   .ft td .f{border-bottom:0}
   .rb,.cb{border:0;background:none!important;color:#000!important;padding:0 4px;min-height:0}
   .rb input,.cb input{accent-color:#000}
-  .box{padding:6px 10px;margin:6px 0}.box:has(.ft),.box:has(.qs){break-inside:auto}.ft tr{break-inside:avoid}textarea.f{min-height:30px}.qs>li{break-inside:avoid}
+  .box{padding:6px 10px;margin:6px 0}.box:has(.ft),.box:has(.qs){break-inside:auto}.box.fatbox{break-inside:avoid!important}.box.fatpg{break-before:page}.ft tr{break-inside:avoid}textarea.f{min-height:30px}.qs>li{break-inside:avoid}
   .ft th{background:#DCEBF4!important;color:#000;padding:3px 6px}
   .ft td{padding:2px 5px}.ft td .f{min-height:18px;padding:0 2px}td .cb{min-height:0}.ft.grid td.c{padding:0}.ft.sm th.v{height:46px;font-size:9px}.ft.grid td.c input{width:11px;height:11px}.ft.grid td{line-height:1.1}.sheet.land .box{padding:3px 8px;margin:3px 0}
   .ft td small{display:none}.ft.circ td{padding:0 5px;line-height:1.25}.ft.circ td .f{min-height:13px}.ft.circb td{padding:1px 5px}.ft.circb td .f{min-height:17px}.sh{margin-bottom:6px;padding-bottom:6px}.qs>li{padding:4px 0}
@@ -728,7 +728,7 @@ R.body = {
           : `<tr><td><b>${s.a}</b><small>${s.d}</small></td><td colspan="2">${inp('c.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td colspan="2">${inp('c.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td colspan="2">${out('ca_' + s.id)}</td></tr>`; }).join('')}
       </tbody></table>
       <div class="grid2 res2"><span class="kv"><span>خطر محيط الخصر (الجدول 11-3):</span> ${out('wr')}</span><span class="kv"><span>نسبة الخصر إلى الحوض (WHR):</span> ${out('whr')} ${out('whrc')}</span></div><p class="tip np">WHR = الخصر ÷ الوركان (الحوض).</p></section>
-      <section class="box"><h3>نسبة دهون الجسم <span class="en">Body fat</span></h3>
+      <section class="box fatbox${V('fatm') === 'bia' && !bl ? '' : ' fatpg'}"><h3>نسبة دهون الجسم <span class="en">Body fat</span></h3>
       <label>طريقة قياس الدهون: ${choice('fatm', [['cal', 'جهاز Caliper (طيات الجلد)'], ['bia', 'جهاز InBody']], { re: 1, def: 'cal' })}</label>`;
     if (V('fatm') === 'bia' && !bl) {
       h += `<label>نسبة الدهون من جهاز InBody (%): ${inp('bia', { t: 'num', w: '6em' })}</label>
