@@ -34,7 +34,7 @@
   .steps2{display:none!important}
   input.f[type=date][value=""]{color:transparent!important;-webkit-text-fill-color:transparent}
 }
-.pp{display:inline-block}.dz{margin-top:26px;border:1px dashed #C9D6E2;border-radius:12px;padding:8px 14px;background:#FAFCFE;font-size:14px}.dz summary{cursor:pointer;color:#5A7088;font-weight:700}.dz ul,.dz ol{padding-inline-start:20px;margin:6px 0}</style>
+.pp{display:inline-block}.dz{margin-top:26px;border:1px dashed #C9D6E2;border-radius:12px;padding:8px 14px;background:#FAFCFE;font-size:14px}.dz summary{cursor:pointer;color:#5A7088;font-weight:700}.dz ul,.dz ol{padding-inline-start:20px;margin:6px 0}.seqn{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef6fb;border:1px solid #c9dcea;font-size:.92em;line-height:1.8}</style>
 <style>
 /*
 VOICE: a calm clinic clipboard for a personal trainer.
@@ -997,7 +997,7 @@ function vClient(c) {
       <label>العمر ${inp('age', { t: 'num' })}</label><label>الهاتف ${inp('phone', { im: 'tel' })}</label>
       <label>الطول (سم) ${inp('height', { t: 'num' })}</label><label>الوزن (كجم) ${inp('weight', { t: 'num' })}</label>
       <label class="span2">الهدف ${inp('goal')}</label></div></div>
-    <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${VF.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>
+    <div class="box"><h3>النماذج بالتسلسل</h3><ol class="flist">${VF.map(f => { const s = R[f.id].status(fd(c, f.id)); return `<li><a href="#/c/${c.id}/${f.id}"><span class="fnum s${s}">${f.n}</span><span><b>${f.a}</b><small>${f.s}${f.id === 'parq' && R.parq.verdict(c.f.parq) ? ' · ' + R.parq.verdict(c.f.parq) : ''}</small></span><em>${['لم يبدأ', 'جارٍ', 'مكتمل'][s]}</em></a></li>`; }).join('')}</ol>${window.HW ? '' : `<div class="seqn np"><b>ℹ️ ترتيب التنفيذ في الجلسة:</b> النماذج مرقّمة بترتيب نماذج الأكاديمية. أما الكتاب (الفصل 12، الشكل <span dir="ltr">12-28</span>) فيرتّب الجلسة هكذا: <b>1 ← 2</b> (الفحص الصحي)، ثم <b>نبض الراحة وضغط الدم</b> (في النموذج 4) قبل أي مجهود، ثم <b>3</b> (تكوين الجسم)، ثم <b>5 ← 6</b> (القوام والحركة)، ثم <b>باقي النموذج 4</b> (الاختبار القلبي). السبب: المجهود يُتعب العميل ويحرّف نتائج القوام والحركة. يمكنك اتباع الترقيم أو ترتيب الكتاب.</div>`}
       ${window.HW ? '' : `<p><a class="btn pri" href="#/c/${c.id}/tests">✓ الاختبارات وحساب النتائج (الأداء و1RM)</a></p>`}
       <p class="muted">النموذجان 3 و4 مرتبطان بتاريخ التقييم: <b>${esc(a.date)}</b> (${c.a.length} تقييم).</p></div></div>
     <div class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p><div class="grid2"><label>التاريخ ${inp('consent.date', { t: 'date' })}</label>${sig('consent.sig', 'توقيع العميل')}</div></div>
