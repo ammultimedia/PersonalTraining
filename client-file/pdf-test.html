@@ -1002,7 +1002,7 @@ function importFile(file) {
 }
 
 function vClient(c) {
-  nav('clients');
+  nav('clients'); PNAME = `ملف العميل - ${c.name} - ${kindOf(c) === 'short' ? 'تقييم مختصر' : 'تقييم كامل'} - ${today()}`;
   const a = cur(c);
   CTX = { mode: 'edit', c, d: c };
   app().innerHTML = `<section class="panel"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ ${esc(c.name)}</p>
@@ -1234,12 +1234,15 @@ const T0 = document.title; let tT;
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `الساعة ${z(d.getHours())}.${z(d.getMinutes())}`; };
 function doPrint() { if (PNAME) document.title = fsafe(`${PNAME} - ${stamp()}`); window.print(); }
 // Safari asks for the file name after afterprint fires, so the title (= file name) stays until the next click or page change.
-function resetTitle() { if (document.title !== T0) document.title = T0; }
+// iPad/iOS Safari takes the PDF file name from the page title, so the title already carries the client and form name while the page is open.
+function pageTitle() { return PNAME ? fsafe(PNAME) : T0; }
+function resetTitle() { if (document.title !== pageTitle()) document.title = pageTitle(); }
 addEventListener('hashchange', resetTitle);
 document.addEventListener('click', e => { if (!e.target.closest('[data-dl]')) resetTitle(); }, true);
 
 /* ---------- router ---------- */
-function route() {
+function route() { route0(); resetTitle(); }
+function route0() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   window.scrollTo(0, 0); PNAME = '';
   if (p[0] === 'c' && p[1]) { const c = client(p[1]); if (!c) { location.hash = '#/'; return; } c.f = c.f || {}; return p[2] === 'tests' ? vTests(c) : p[2] ? vForm(c, p[2]) : vClient(c); }
