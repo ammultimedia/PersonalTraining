@@ -586,7 +586,7 @@ function sig(k, label) {
   return `<div class="sigw"><div class="sigl">${label}</div><div class="sig" data-sig="${k}"><canvas></canvas>${v ? `<img src="${v}" alt="توقيع">` : ''}</div>${CTX.mode === 'edit' ? `<button type="button" class="lnk" data-sigclear="${k}">مسح التوقيع</button>` : ''}</div>`;
 }
 const out = (id, ph = '') => `<output id="o_${id}" class="out">${ph}</output>`;
-const fn = t => `<p class="fn"><b><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#E8A21B"/><path d="M12 10v5M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg> تصحيح:</b> ${t}</p>`;
+const fn = t => '' && `<p class="fn"><b><svg class="wi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#E8A21B"/><path d="M12 10v5M12 17.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg> تصحيح:</b> ${t}</p>`;
 
 /* ---------- print header / footer ---------- */
 function sheetHead(f, extra = '') {
@@ -598,7 +598,9 @@ function sheetHead(f, extra = '') {
     <div class="who"><span>اسم العميل: <b>${CTX.mode === 'blank' ? '<i class="blankline"></i>' : esc(c.name || '')}</b></span><span>التاريخ: <b>${CTX.mode === 'blank' ? '<i class="blankline sh"></i>' : esc(extra || (CTX.d && CTX.d.date) || today())}</b></span></div>
   </header>`;
 }
-const sheetFoot = (x = '') => `<footer class="sf">${x ? `<p>${x}</p>` : ''}<p>${NASM_CREDIT}</p></footer>`;
+const sheetFoot = (x = '') => window.HW
+  ? `<footer class="sf">${x === PARQ.credit ? '<p><span dir="ltr">© 2020 PAR-Q+ Collaboration</span></p>' : ''}<p><span dir="ltr">NASM® (National Academy of Sports Medicine)</span> علامة تجارية مسجلة.</p></footer>`
+  : `<footer class="sf">${x ? `<p>${x}</p>` : ''}<p>${NASM_CREDIT}</p></footer>`;
 
 
 /* ---------- "ما هو هذا الاختبار؟" (book wording, plain language) ---------- */
@@ -650,7 +652,7 @@ function parqPart1(blank) {
   const yes = `<section class="box warn"><h3>إذا أجبت بنعم على سؤال أو أكثر</h3><p><b>${PARQ.anyYes}</b></p><p><b>يجب تأجيل أن تصبح أكثر نشاطًا إذا:</b></p><ul>${PARQ.delay.map(x => `<li>${x}</li>`).join('')}</ul></section>`;
   if (blank) return h + allNo + yes + parqDecl('d1');
   if (!st.done1) return h + `<p class="hint">أجيبي على الأسئلة السبعة لتظهر الخطوة التالية.</p>`;
-  if (!st.anyY) return h + `<div class="result good">جميع الإجابات «لا»: يوقّع العميل على الإقرار، ولا يحتاج إلى الجزء الثاني: أسئلة المتابعة.</div>` + allNo.replace('class="box ok"', 'class="box ok np"') + parqDecl('d1');
+  if (!st.anyY) return h + allNo.replace('class="box ok"', 'class="box ok np"') + parqDecl('d1');
   return h + `<div class="result bad">إجابة «نعم» على سؤال أو أكثر: يكمل العميل <b>أسئلة المتابعة</b> (الخطوة 2).</div>` + yes;
 }
 function parqPart2(blank) {
@@ -1331,7 +1333,7 @@ function pageCuts(el, ph) {
   el.querySelectorAll('*').forEach(n => {
     const r = n.getBoundingClientRect(); if (!r.height) return;
     const cs = n.ownerDocument.defaultView.getComputedStyle(n), t = r.top - r0.top, b = r.bottom - r0.top;
-    if (cs.display !== 'inline' && cs.display !== 'none') { cand.add(Math.floor(t) - 2); cand.add(Math.ceil(b) + 1); }
+    if (cs.display !== 'inline' && cs.display !== 'none') { cand.add(t); cand.add(b); }
     const keep = cs.breakInside === 'avoid' || cs.pageBreakInside === 'avoid' || n.matches('tr,li,label,p,img,svg,canvas,input,textarea,select,.rbar,.sig,.pill,.out,.f,.grid2>*,.grid3>*,.grid4>*');
     if (keep && b - t < ph * 0.9) avoid.push([t, b]);
     if (/^H[1-4]$/.test(n.tagName)) avoid.push([t, b + 48]);
@@ -1350,6 +1352,21 @@ function pageCuts(el, ph) {
     segs.push([s, c]); s = c;
   }
   return segs;
+}
+function listMarkers(root) {
+  // html2canvas draws list numbers on the left; in Arabic they belong on the right, so each number becomes real text in place
+  const win = root.ownerDocument.defaultView;
+  root.querySelectorAll('ol,ul').forEach(l => {
+    const ls = win.getComputedStyle(l).listStyleType; if (!ls || ls === 'none') return;
+    let n = l.tagName === 'OL' ? (parseInt(l.getAttribute('start') || '1', 10) || 1) : 0;
+    [...l.children].forEach(li => {
+      if (li.tagName !== 'LI' || win.getComputedStyle(li).display !== 'list-item') return;
+      const cs = win.getComputedStyle(li), m = li.ownerDocument.createElement('span');
+      m.textContent = l.tagName === 'OL' ? `${li.value || n}.` : '•'; n++;
+      m.style.cssText = `position:absolute;left:100%;top:${cs.paddingTop};padding-left:6px;white-space:nowrap;direction:rtl;font:${cs.font};line-height:${cs.lineHeight};color:${cs.color}`;
+      li.style.position = 'relative'; li.style.listStyle = 'none'; li.insertBefore(m, li.firstChild);
+    });
+  });
 }
 function swapFields(orig, clone) {
   // date/number inputs and selects are not drawn reliably, so each field becomes a box of the same size with its value
@@ -1400,7 +1417,7 @@ async function makePdf(sheets, name) {
       host.style.width = W + 'px'; host.className = land ? 'land' : ''; host.appendChild(s); await frame();
       const h = Math.ceil(s.getBoundingClientRect().height) + 200, scale = Math.max(1, Math.min(2, Math.sqrt(14e6 / (W * h))));
       let segs = null; // page cuts are measured on the copy that is drawn, after the fields are swapped
-      const cv = await html2canvas(s, { scale, backgroundColor: '#ffffff', logging: false, windowWidth: W, windowHeight: h, scrollX: 0, scrollY: 0, onclone: (d, el) => { swapFields(s, el); segs = pageCuts(el, PH - 2 * M); } });
+      const cv = await html2canvas(s, { scale, backgroundColor: '#ffffff', logging: false, windowWidth: W, windowHeight: h, scrollX: 0, scrollY: 0, onclone: (d, el) => { swapFields(s, el); listMarkers(el); segs = pageCuts(el, PH - 2 * M); } });
       const f = cv.width / W;
       for (const [a, b] of segs) {
         const pc = document.createElement('canvas'); pc.width = Math.round(W * f); pc.height = Math.round(PH * f);
