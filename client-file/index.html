@@ -560,7 +560,7 @@ function sheetHead(f, extra = '') {
   const tr = S.trainer, brand = CTX.mode !== 'blank' && (tr.name || tr.logo);
   const c = CTX.c || {};
   return `<header class="sh">
-    ${brand ? `<div class="tb">${tr.logo ? `<img src="${tr.logo}" alt="">` : ''}<div><b>${esc(tr.name || '')}</b>${tr.title ? `<span>${esc(tr.title)}</span>` : ''}${(tr.phone || tr.email) ? `<span class="en">${esc([tr.phone, tr.email].filter(Boolean).join(' · '))}</span>` : ''}</div></div>` : ''}
+    ${brand ? `<div class="tb">${tr.logo ? `<img src="${tr.logo}" alt="">` : ''}<div><b>${tr.name ? 'المدرب/ة: ' + esc(tr.name) : ''}</b>${tr.title ? `<span>${esc(tr.title)}</span>` : ''}${(tr.phone || tr.email) ? `<span class="en">${esc([tr.phone, tr.email].filter(Boolean).join(' · '))}</span>` : ''}</div></div>` : ''}
     <div class="st"><span class="fnum">${f.n}</span><div><h2>${f.a}</h2><small>${f.s}</small></div></div>
     <div class="who"><span>اسم العميل: <b>${CTX.mode === 'blank' ? '<i class="blankline"></i>' : esc(c.name || '')}</b></span><span>التاريخ: <b>${CTX.mode === 'blank' ? '<i class="blankline sh"></i>' : esc(extra || (CTX.d && CTX.d.date) || today())}</b></span></div>
   </header>`;
@@ -958,7 +958,8 @@ function vClients() {
   nav('clients');
   const cs = S.clients;
   app().innerHTML = `<section class="panel">${window.HW?HWBOX:''}<h1>العملاء</h1>
-    <p class="privacy">🔒 كل البيانات تُحفظ <b>في هذا المتصفح فقط</b> على جهازك، ولا تُرسل لأي خادم. للنسخ الاحتياطي أو النقل لجهاز آخر: «النسخ الاحتياطي والاستعادة» أسفل الصفحة. ${S.trainer.name ? '' : '<a href="#/settings">أضيفي اسمك وشعارك أولًا ←</a>'}</p>
+    <p class="privacy">🔒 كل البيانات تُحفظ <b>في هذا المتصفح فقط</b> على جهازك، ولا تُرسل لأي خادم. للنسخ الاحتياطي أو النقل لجهاز آخر: «النسخ الاحتياطي والاستعادة» أسفل الصفحة. ${window.HW || S.trainer.name ? '' : '<a href="#/settings">أضيفي اسمك وشعارك أولًا ←</a>'}</p>
+    ${window.HW ? `<div class="box trn"><label><b>اسم المدرب/ة</b> (يظهر أعلى كل نموذج مطبوع) <input class="f" id="trn" value="${esc(S.trainer.name || '')}" placeholder="اكتبي اسمك هنا" aria-label="اسم المدرب"></label></div>` : ''}
     <form id="newc" class="newc"><input class="f" name="name" placeholder="اسم العميل" required aria-label="اسم العميل"><select class="f" name="sex" required aria-label="الجنس"><option value="">الجنس</option><option value="f">أنثى</option><option value="m">ذكر</option></select><input class="f" name="age" inputmode="numeric" placeholder="العمر" style="width:6em" aria-label="العمر"><button class="btn pri">+ عميل جديد</button></form>
     <div class="clist">${cs.length ? cs.map(c => { const K = kindOf(c), SF = scopeOf(c), done = SF.filter(f => R[f.id].status(fd(c, f.id)) === 2).length; return `<a class="ccard" href="#/c/${c.id}">${kindBadge(c)}<b>${esc(c.name)}</b><span>${sexL(c.sex)} · ${esc(c.age || '—')} سنة</span><span class="prog">${SF.map(f => `<i class="s${R[f.id].status(fd(c, f.id))}" title="${f.a}">${f.n}</i>`).join('')}</span><small>${done}/${SF.length} مكتمل · ${esc(R.parq.verdict(c.f.parq) || 'لم يبدأ PAR-Q+')}</small></a>`; }).join('') : '<p class="muted">لا يوجد عملاء بعد.</p>'}</div>
     <details class="dz np"><summary>النسخ الاحتياطي والاستعادة (نقل العملاء لجهاز آخر)</summary>
@@ -975,6 +976,7 @@ function vClients() {
   $('#newc').onsubmit = e => { e.preventDefault(); const fdt = new FormData(e.target); const c = { id: uid(), kind: window.HW ? 'short' : 'full', name: fdt.get('name').trim(), sex: fdt.get('sex'), age: fdt.get('age'), created: today(), f: {}, a: [{ id: uid(), date: today(), body: {}, cardio: {} }] }; S.clients.unshift(c); save(1); location.hash = '#/c/' + c.id; };
   $('#expAll').onclick = () => dl(`ملف العميل - كل العملاء - ${today()}.json`, { app: 'nasm-client-file', v: 1, clients: S.clients });
   $('#imp').onchange = e => importFile(e.target.files[0]);
+  const tn = $('#trn'); if (tn) tn.oninput = () => { S.trainer.name = tn.value.trim(); save(); };
   const dB = $('#del'); if (dB) dB.onclick = () => { const c = S.clients.find(x => x.id === $('#delsel').value); if (!c) return toast('اختاري العميل أولًا', 1); if (confirm(`حذف «${c.name}» وكل بياناته من هذا المتصفح نهائيًا؟ لا يمكن التراجع.`)) { S.clients = S.clients.filter(x => x !== c); save(1); toast('تم الحذف'); route(); } };
 }
 function fd(c, id) { if (id === 'body' || id === 'cardio') { const a = cur(c); return a && a[id]; } return c.f && c.f[id]; }
@@ -1036,8 +1038,8 @@ function vForm(c, id) {
   }
 }
 function allHtml(c) {
-  return `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${esc(S.trainer.name || '')}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
-    <section class="box"><h3>بيانات العميل</h3><div class="grid2">${[['الاسم', c.name], ['الجنس', sexL(c.sex)], ['العمر', c.age], ['الهاتف', c.phone], ['الطول (سم)', c.height], ['الوزن (كجم)', c.weight], ['الهدف', c.goal]].map(([l, v]) => `<label${l === 'الهدف' ? ' class="span2"' : ''}>${l} <input class="f" value="${esc(v || '')}" readonly></label>`).join('')}</div></section>
+  return `<article class="sheet"><header class="sh">${S.trainer.logo || S.trainer.name ? `<div class="tb">${S.trainer.logo ? `<img src="${S.trainer.logo}" alt="">` : ''}<div><b>${S.trainer.name ? 'المدرب/ة: ' + esc(S.trainer.name) : ''}</b>${S.trainer.title ? `<span>${esc(S.trainer.title)}</span>` : ''}</div></div>` : ''}<div class="st"><span class="fnum">ملف</span><div><h2>ملف العميل للقياسات</h2><small>${esc(c.name)} · ${sexL(c.sex)} · ${esc(c.age || '')} سنة</small></div></div></header>
+    <section class="box"><h3>بيانات العميل</h3><div class="grid2">${[['الاسم', c.name], ['المدرب/ة', S.trainer.name], ['الجنس', sexL(c.sex)], ['العمر', c.age], ['الهاتف', c.phone], ['الطول (سم)', c.height], ['الوزن (كجم)', c.weight], ['الهدف', c.goal]].map(([l, v]) => `<label${l === 'الهدف' ? ' class="span2"' : ''}>${l} <input class="f" value="${esc(v || '')}" readonly></label>`).join('')}</div></section>
     <section class="box"><h3>موافقة العميل</h3><p>${CONSENT}</p>${c.consent && c.consent.sig ? `<img class="psig" src="${c.consent.sig}" alt="توقيع">` : ''}<p>التاريخ: ${esc((c.consent && c.consent.date) || '')}</p></section>
     <section class="box"><h3>ملخص</h3><ul>${VF.map(f => `<li>${f.n}. ${f.a}: ${['لم يبدأ (غير مطبوع)', 'جارٍ', 'مكتمل'][R[f.id].status(fd(c, f.id))]}</li>`).join('')}</ul></section>${sheetFoot()}</article>`
     + VF.filter(f => R[f.id].status(fd(c, f.id)) > 0).map(f => formSheet(c, f.id, 'view')).join('');
@@ -1217,8 +1219,11 @@ let PNAME = '';
 const fsafe = s => String(s || '').replace(/[\\/:*?"<>|®]+/g, ' ').replace(/\s+/g, ' ').trim();
 const T0 = document.title; let tT;
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `الساعة ${z(d.getHours())}.${z(d.getMinutes())}`; };
-function doPrint() { clearTimeout(tT); if (PNAME) document.title = fsafe(`${PNAME} - ${stamp()}`); window.print(); tT = setTimeout(() => document.title = T0, 60000); }
-addEventListener('afterprint', () => { clearTimeout(tT); tT = setTimeout(() => document.title = T0, 1500); });
+function doPrint() { if (PNAME) document.title = fsafe(`${PNAME} - ${stamp()}`); window.print(); }
+// Safari asks for the file name after afterprint fires, so the title (= file name) stays until the next click or page change.
+function resetTitle() { if (document.title !== T0) document.title = T0; }
+addEventListener('hashchange', resetTitle);
+document.addEventListener('click', e => { if (!e.target.closest('[data-dl]')) resetTitle(); }, true);
 
 /* ---------- router ---------- */
 function route() {
