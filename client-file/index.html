@@ -1024,7 +1024,7 @@ function vForm(c, id) {
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
     <nav class="stepper">${VF.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
-    <div class="row"><button class="btn pri" data-dl="${id}" data-c="${c.id}">⬇ حفظ PDF / طباعة</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div>${pdfHelp()}</section>
+    <div class="row"><button class="btn pri" data-dl="${id}" data-c="${c.id}">⬇ حفظ PDF / طباعة: هذا النموذج فقط</button>${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}</div><p class="tip pdfh">لحفظ <b>الملف كاملًا</b> (كل النماذج في ملف واحد): ارجعي إلى <a href="#/c/${c.id}">صفحة العميل</a> واضغطي «حفظ PDF / طباعة: الملف كاملًا».</p>${pdfHelp()}</section>
     ${formSheet(c, id, 'edit')}`;
   bind(() => R[id].calc && R[id].calc(), () => vForm(c, id));
   R[id].calc && R[id].calc();
@@ -1240,7 +1240,8 @@ function pdfHelp() {
   return '<p class="tip pdfh">في نافذة الطباعة اختاري الطابعة «حفظ كـ PDF» (Save as PDF)، ثم «حفظ».</p>';
 }
 function endPall() { document.body.classList.remove('pall'); const w = $('#printall'); if (w) w.innerHTML = ''; }
-window.addEventListener('afterprint', () => { if (document.body.classList.contains('pall')) setTimeout(endPall, 300); });
+// Safari fires afterprint before the PDF is generated, so the full-file content stays until the next click or page change.
+window.addEventListener('hashchange', () => { if (document.body.classList.contains('pall')) endPall(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dl]'); if (!b) { if (document.body.classList.contains('pall')) endPall(); return; }
   e.preventDefault();
