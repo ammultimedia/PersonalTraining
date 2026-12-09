@@ -811,6 +811,8 @@ R.body = {
 };
 
 /* ---- 4. Cardio ---- */
+// talk test is optional: when nothing is entered it is left out of the PDF
+function hasVt(d) { return !!d && (['vt1t', 'vt1hr', 'vt1w'].some(k => String(d[k] ?? '').trim()) || Object.values(d.vt2 || {}).some(v => String(v ?? '').trim())); }
 R.cardio = {
   body() {
     const f = FORMS[3];
@@ -831,7 +833,7 @@ R.cardio = {
       <div class="grid2"><label>1. النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']], { re: 1 })}</label></div>
       ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec)${window.HW ? ' <small>(اختياري)</small>' : ''} ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label>${window.HW ? '' : `<label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label>`}</div>` : ''}${out('runb')}
       <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: حدّدي على من طُبّق الاختبار. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
-      <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
+      <section class="box vt${CTX.mode !== 'blank' && !hasVt(CTX.d) ? ' np' : ''}"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
       <div class="grid5">${[16, 17, 18, 19, 20].map(m => `<label>الدقيقة ${m} ${inp('vt2.' + m, { t: 'num', w: '5em' })}</label>`).join('')}</div>
@@ -842,6 +844,7 @@ R.cardio = {
     return h + sheetFoot();
   },
   calc(root = document) {
+    { const vt = root.querySelector('section.vt'); if (vt && CTX.mode !== 'blank') vt.classList.toggle('np', !hasVt(CTX.d)); }
     const d = CTX.d, c = CTX.c || {}, sex = c.sex, age = num(c.age), o = (id, v) => { const e = root.querySelector('#o_' + id); if (e) e.innerHTML = v; };
     const b = clsBP(num(d.sbp), num(d.dbp)); o('bpc', b ? `<span class="pill c${b.c}">${b.k}</span> <small>${b.r}</small>` : '');
     const need = sex && isFinite(age) ? '' : '<small>أدخلي جنس العميل وعمره في بياناته</small>';
