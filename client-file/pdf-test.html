@@ -141,6 +141,9 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
 #pdfhost.land .sheet{padding:0 30px!important}
 .okall{margin:2px 0 8px}.okall .cb{font-weight:700}
 /* ---------- print ---------- */
+@media print{footer.sf{break-before:avoid;page-break-before:avoid}}
+.rng{display:block;color:#456;margin-top:2px}
+.kvt{width:100%;border-collapse:collapse}.kvt th{text-align:right;white-space:nowrap;padding:7px 8px;width:34%;font-weight:700}.kvt td{padding:7px 8px;vertical-align:middle}.kvt td:nth-child(2){white-space:nowrap}.kvt tr+tr>*{border-top:1px solid #e3e9ef}.kvt .u{color:#456;font-size:.9em;white-space:nowrap}.kvt td:last-child{width:36%}
 /* margin 0 leaves no room for the browser's own header/footer (site link, date) */
 @page{size:A4;margin:0}
 @media print{
@@ -775,17 +778,17 @@ R.body = {
     if (V('fatm') === 'bia' && !bl) {
       h += `<label>نسبة الدهون من جهاز InBody (%): ${inp('bia', { t: 'num', w: '6em' })}</label>
       <div class="kv"><b>دهون الجسم %:</b> ${out('bf')} ${out('bfc')}</div>
-      <p class="tip">أرفقي صورة نتيجة InBody مع التسليم. InBody بديل عن طيات الجلد فقط: الطول والوزن ومحيطات الجسم تُسجَّل في أقسامها أعلاه. النسبة الصحية: الرجال 10% – 20%، النساء 20% – 30%.</p></section>`;
+      <p class="tip np">أرفقي صورة نتيجة InBody مع التسليم. InBody بديل عن طيات الجلد فقط: الطول والوزن ومحيطات الجسم تُسجَّل في أقسامها أعلاه. النسبة الصحية: الرجال <span dir="ltr">10% – 20%</span>، النساء <span dir="ltr">20% – 30%</span>.</p></section>`;
       return h + sheetFoot('الحساب: جاكسون وبولوك (7 و3 مواقع) بمعادلات Jackson & Pollock مع معادلة Siri؛ دورنين ووميرسلي مطابق للجدول 11-10 في الكتاب. الكتاب يحيل لحساب النسبة إلى مصادر خارجية.');
     }
     h += `<h4>أداة لقياس سمك طيات الجلد (ملم) <span class="en">Skinfold measurements</span></h4>
       <label>البروتوكول: ${choice('proto', Object.entries(PROTO).map(([k, p]) => [k, p.a.replace('بروتوكول ', '')]), { re: 1 })}</label>
       <table class="ft ${bl ? 'circb' : 'circ'}"><thead><tr><th>الموقع</th><th>القياس 1</th><th>القياس 2</th><th>المتوسط</th></tr></thead><tbody>`;
     const pr = PROTO[V('proto')], need = pr && c.sex ? pr[c.sex] : null;
-    SKF.forEach(s => { const off = !bl && need && !need.includes(s.id); h += `<tr class="${off ? 'off' : ''}"><td><b>${s.a}</b><small>${s.d}</small></td><td>${inp('s.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td>${inp('s.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td>${off ? '<small>غير مطلوب</small>' : out('sa_' + s.id)}</td></tr>`; });
+    SKF.forEach(s => { const off = !bl && need && !need.includes(s.id); if (off) return; h += `<tr class="${off ? 'off' : ''}"><td><b>${s.a}</b><small>${s.d}</small></td><td>${inp('s.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td>${inp('s.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td>${off ? '<small>غير مطلوب</small>' : out('sa_' + s.id)}</td></tr>`; });
     h += `<tr class="sum"><td><b>المجموع</b></td><td colspan="2">${bl ? '' : '<small>مجموع متوسطات المواقع المطلوبة</small>'}</td><td>${out('ssum')}</td></tr></tbody></table>
       <div class="kv"><b>دهون الجسم %:</b> ${out('bf')} ${out('bfc')}</div>
-      <p class="tip">قياسان على الأقل لكل موقع والفرق بينهما 1–2 ملم. لا قياس بعد التمرين مباشرة، وتجنبي القياس للبدناء. النسبة الصحية: الرجال 10% – 20%، النساء 20% – 30%.</p>
+      <p class="tip np">قياسان على الأقل لكل موقع والفرق بينهما 1–2 ملم. لا قياس بعد التمرين مباشرة، وتجنبي القياس للبدناء. النسبة الصحية: الرجال <span dir="ltr">10% – 20%</span>، النساء <span dir="ltr">20% – 30%</span>.</p>
       ${bl ? `<label>أو نسبة الدهون من جهاز InBody / المعاوقة الكهربائية الحيوية (BIA) %: ${inp('bia', { t: 'num', w: '6em' })}</label>` : ''}</section>`;
     return h + sheetFoot('الحساب: جاكسون وبولوك (7 و3 مواقع) بمعادلات Jackson & Pollock مع معادلة Siri؛ دورنين ووميرسلي مطابق للجدول 11-10 في الكتاب. الكتاب يحيل لحساب النسبة إلى مصادر خارجية.');
   },
@@ -797,14 +800,14 @@ R.body = {
     if (isFinite(ca.waist) && c.sex) { const r = T.waist[c.sex].find(x => ca.waist < x[0]); o('wr', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('wr', c.sex ? '' : '<small>حدّدي الجنس</small>');
     const whr = ca.waist / ca.hips;
     if (isFinite(whr)) { o('whr', `<b>${f2(whr)}</b>`); if (c.sex) { const r = T.whr[c.sex].find(x => +whr.toFixed(2) <= x[0]); o('whrc', `<span class="pill c${r[2]}">${r[1]}</span>`); } } else { o('whr', ''); o('whrc', ''); }
-    if (d.fatm === 'bia') { const bf = num(d.bia); if (!isFinite(bf)) { o('bf', ''); o('bfc', ''); return; } const lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', c.sex ? `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>` : ''); return; }
+    if (d.fatm === 'bia') { const bf = num(d.bia); if (!isFinite(bf)) { o('bf', ''); o('bfc', ''); return; } const lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', c.sex ? `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي</span> <small class="rng">النطاق الصحي ${c.sex === 'm' ? 'للرجال' : 'للنساء'} في الكتاب: <span dir="ltr">${lo}% – ${hi}%</span></small>` : ''); return; }
     const pr = PROTO[d.proto]; let sum = 0, ok = !!(pr && c.sex);
     SKF.forEach(s => { const a = avg2(get(d, `s.${s.id}.1`), get(d, `s.${s.id}.2`)); o('sa_' + s.id, f1(a)); if (pr && c.sex && pr[c.sex].includes(s.id)) { if (isFinite(a)) sum += a; else ok = false; } });
     if (!pr) { o('ssum', ''); o('bf', ''); o('bfc', '<small>اختاري البروتوكول</small>'); return; }
     if (!c.sex || !c.age) { o('ssum', ''); o('bf', ''); o('bfc', '<small>أدخلي جنس العميل وعمره في بياناته</small>'); return; }
     o('ssum', ok ? `<b>${f1(sum)}</b>` : '');
     const r = ok ? bodyFat(d.proto, c.sex, num(c.age), sum) : null;
-    if (r) { const bf = r.bf, lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>${d.proto === 'dw4' && (num(c.age) < 17 || num(c.age) > 49) ? '<small class="warn"> دورنين ووميرسلي الأفضل لعمر 17–49</small>' : ''}`); }
+    if (r) { const bf = r.bf, lo = c.sex === 'm' ? 10 : 20, hi = c.sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي</span> <small class="rng">النطاق الصحي ${c.sex === 'm' ? 'للرجال' : 'للنساء'} في الكتاب: <span dir="ltr">${lo}% – ${hi}%</span></small>${d.proto === 'dw4' && (num(c.age) < 17 || num(c.age) > 49) ? '<small class="warn"> دورنين ووميرسلي الأفضل لعمر 17–49</small>' : ''}`); }
     else { o('bf', ''); o('bfc', '<small>أكملي المواقع المطلوبة</small>'); }
   },
   status(d) { return !d ? 0 : (d.w && d.h ? ((d.proto || (d.fatm === 'bia' && d.bia)) ? 2 : 1) : (Object.keys(d).length > 2 ? 1 : 0)); }
@@ -816,11 +819,12 @@ function hasVt(d) { return !!d && (['vt1t', 'vt1hr', 'vt1w'].some(k => String(d[
 R.cardio = {
   body() {
     const f = FORMS[3];
-    let h = sheetHead(f) + `<section class="box"><div class="grid3">
-      <label>معدل ضربات القلب أثناء الراحة (نبضة/دقيقة) ${inp('rhr', { t: 'num', w: '6em' })}</label>
-      <label>ضربات القلب القصوى (تقدير) ${inp('mhr', { t: 'num', w: '6em' })}</label>
-      ${window.HW ? '' : `<label>ضغط الدم (ملم زئبق) <span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span></label>`}</div>
-      ${window.HW ? '<p class="tip hwn np">نبض الراحة يُقاس يدوياً من النبض الكعبري مع المؤقّت. ضغط الدم غير مطلوب في الواجب.</p>' : `<p>تصنيف ضغط الدم (الجدول 11-1): ${out('bpc')}</p>`}
+    let h = sheetHead(f) + `<section class="box"><table class="kvt"><tbody>
+      <tr><th>معدل ضربات القلب أثناء الراحة</th><td>${inp('rhr', { t: 'num', w: '5em' })} <span class="u">نبضة/دقيقة</span></td><td>${out('rhrc')}</td></tr>
+      <tr><th>ضربات القلب القصوى (تقدير)</th><td>${inp('mhr', { t: 'num', w: '5em' })} <span class="u">نبضة/دقيقة</span></td><td></td></tr>
+      ${window.HW ? '' : `<tr><th>ضغط الدم</th><td><span class="bp">${inp('sbp', { t: 'num', w: '4.5em', ph: 'انقباضي' })} / ${inp('dbp', { t: 'num', w: '4.5em', ph: 'انبساطي' })}</span> <span class="u">ملم زئبق</span></td><td>${out('bpc')}</td></tr>`}
+      </tbody></table>
+      ${window.HW ? '<p class="tip hwn np">نبض الراحة يُقاس يدوياً من النبض الكعبري مع المؤقّت. ضغط الدم غير مطلوب في الواجب.</p>' : ''}
       <p class="tip np">RHR: بالنبض الكعبري، بالسبابة والوسطى، لمدة 60 ثانية (أدق وقت: صباحًا قبل النهوض). ضربات القلب القصوى: تُدخل يدويًا حاليًا، ويُضاف حسابها عند الفصل المختص.</p></section>
       <section class="box"><h3>اختبار الخطوة (YMCA 3-minute step test)</h3>${what('ymca')}
       <label>انتعاش معدل ضربات القلب (عدد النبضات خلال 60 ثانية): ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}
@@ -844,6 +848,7 @@ R.cardio = {
     return h + sheetFoot();
   },
   calc(root = document) {
+    { const r = num(CTX.d.rhr), e = root.querySelector('#o_rhrc'); if (e) e.innerHTML = !isFinite(r) || !r ? '' : `<span class="pill ${r < 60 ? 'c2' : r <= 100 ? 'c0' : 'c4'}">${r < 60 ? 'أقل من المعدل الطبيعي (بطء القلب)' : r <= 100 ? 'ضمن المعدل الطبيعي' : 'أعلى من المعدل الطبيعي (تسرع القلب)'}</span><small class="rng">المعدل الطبيعي أثناء الراحة: <span dir="ltr">60–100</span> نبضة/دقيقة${r < 60 ? '. أقل من 60 متوقع عند الرياضيين' : ''}</small>`; }
     { const vt = root.querySelector('section.vt'); if (vt && CTX.mode !== 'blank') vt.classList.toggle('np', !hasVt(CTX.d)); }
     const d = CTX.d, c = CTX.c || {}, sex = c.sex, age = num(c.age), o = (id, v) => { const e = root.querySelector('#o_' + id); if (e) e.innerHTML = v; };
     const b = clsBP(num(d.sbp), num(d.dbp)); o('bpc', b ? `<span class="pill c${b.c}">${b.k}</span> <small>${b.r}</small>` : '');
@@ -1212,7 +1217,7 @@ function calcTests(root = document) {
   const whr = wa / hp;
   if (isFinite(whr)) { o('whr', `<b>${f2(whr)}</b>`); if (sex) { const r = T.whr[sex].find(x => +whr.toFixed(2) <= x[0]); o('whrc', `<span class="pill c${r[2]}">${r[1]}</span>`); } else o('whrc', need); } else { o('whr', ''); o('whrc', ''); }
   const ss = num(d.ssum);
-  if (isFinite(ss) && d.proto) { const r = bodyFat(d.proto, sex, age, ss); if (r) { const bf = r.bf, lo = sex === 'm' ? 10 : 20, hi = sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي (${lo}% – ${hi}%)</span>`); } else { o('bf', ''); o('bfc', need); } } else { o('bf', ''); o('bfc', isFinite(ss) ? '<small>اختاري البروتوكول</small>' : ''); }
+  if (isFinite(ss) && d.proto) { const r = bodyFat(d.proto, sex, age, ss); if (r) { const bf = r.bf, lo = sex === 'm' ? 10 : 20, hi = sex === 'm' ? 20 : 30; o('bf', `<b>${f2(bf)}%</b>`); o('bfc', `<span class="pill ${bf < lo ? 'c2' : bf <= hi ? 'c0' : 'c3'}">${bf < lo ? 'أقل من' : bf <= hi ? 'ضمن' : 'أعلى من'} النطاق الصحي</span> <small class="rng">النطاق الصحي ${sex === 'm' ? 'للرجال' : 'للنساء'} في الكتاب: <span dir="ltr">${lo}% – ${hi}%</span></small>`); } else { o('bf', ''); o('bfc', need); } } else { o('bf', ''); o('bfc', isFinite(ss) ? '<small>اختاري البروتوكول</small>' : ''); }
   const y = ymcaRate(sex, age, num(d.ymca)); o('ymcab', num(d.ymca) ? (y ? bar(T.ymcaCats, y.i) + `<small>الفئة العمرية ${T.ymcaAges[y.ai]}</small>` : need || '<small>لا توجد معايير لهذا العمر</small>') : '');
   const r = rockRate(sex, age, secs(d.rock)); o('rockb', d.rock ? (r ? bar(T.rockCats, r.i) + (r.out ? '<small class="warn">العمر خارج 30–69: التصنيف للاسترشاد فقط</small>' : '') : need) : '');
   const u = runRate(sex, age, secs(d.run)); o('runb', d.run ? (u ? bar(T.runCats, u.i) + `<small>الفئة العمرية ${T.runAges[u.ai]}</small>` : need || '<small>لا توجد معايير لهذا العمر (20–69)</small>') : '');
@@ -1364,6 +1369,9 @@ function pageCuts(el, ph) {
     if (c < 0) c = lim;
     segs.push([s, c]); s = c;
   }
+  // a short tail (usually just the footer) goes onto the page before it instead of a nearly empty page
+  const n = segs.length;
+  if (n > 1) { const [a, b] = segs[n - 1], [pa, pb] = segs[n - 2]; if (b - a < 90 && b - pa <= ph + 40) { segs.splice(n - 2, 2, [pa, b]); } }
   return segs;
 }
 function listMarkers(root) {
