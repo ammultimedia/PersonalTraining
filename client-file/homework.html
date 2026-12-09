@@ -744,6 +744,9 @@ function runRate(sex, age, s) {
   if (!sex || !isFinite(age) || !isFinite(s) || age < 20 || age > 69) return null;
   const ai = Math.min(4, Math.floor((age - 20) / 10)); const tb = T.run[sex]; let i = tb.findIndex(r => s <= rangeHi(r[ai])); if (i < 0) i = 5; return { i, ai };
 }
+function hwRunOn() { return `<p class="runon">تطبيق الاختبار على: <b>${S.trainer.name ? esc(S.trainer.name) : '<span class="np" style="color:#b5473a">اكتبي اسمك (اسم المدربة) في صفحة «الواجب»</span>'}</b> (المدربة)</p>`; }
+function runWhoHtml() { return `<div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1, def: window.HW ? 'me' : 'c' })}</label></div>
+      ${(V('runwho') || (window.HW ? 'me' : 'c')) === 'me' ? `<div class="grid2"><label>الجنس ${choice('runsex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>العمر ${inp('runage', { t: 'num', w: '5em' })}</label></div><p class="tip">التصنيف يُحسب بجنسك وعمرك أنتِ، لا العميل.</p>` : ''}`; }
 function bar(cats, i, good = 'خضراء') {
   // colour by the rating's meaning, so the same label has the same colour in every test
   const M = {'ممتاز جدًا':[40,132,196],'ممتاز':[18,168,154],'جيد':[76,191,122],'فوق المتوسط':[166,207,74],'متوسط':[242,193,78],'أقل من المتوسط':[243,154,75],'مقبول':[243,154,75],'ضعيف':[239,107,87],'ضعيف جدًا':[200,52,78]};
@@ -822,11 +825,10 @@ R.cardio = {
       <div class="grid2"><label>الوقت (min:sec) ${inp('rock', { w: '6em', ph: '12:30', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('rockhr', { t: 'num', w: '6em' })}</label></div>${out('rockb')}
       <p class="tip">مشي 1 ميل (1.6 كم) بأسرع ما يمكن، بدون جري. المعايير لعمر 30–69 (الجدول 11-14).</p></section>
       <section class="box"><h3>الجري مسافة 1.5 ميل (2.4 كم)</h3>${what('run')}
-      <div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1, def: window.HW ? 'me' : 'c' })}</label></div>
-      ${(V('runwho') || (window.HW ? 'me' : 'c')) === 'me' ? `<div class="grid2"><label>الجنس ${choice('runsex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>العمر ${inp('runage', { t: 'num', w: '5em' })}</label></div><p class="tip">التصنيف يُحسب بجنسك وعمرك أنتِ، لا العميل.</p>` : ''}
+      ${window.HW ? hwRunOn() : runWhoHtml()}
       <div class="grid2"><label>1. النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']], { re: 1 })}</label></div>
-      ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec) ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label></div>` : ''}${out('runb')}
-      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. المطلوب: نجح أو فشل.</p>' : ''}</section>
+      ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec)${window.HW ? ' <small>(اختياري)</small>' : ''} ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label>${window.HW ? '' : `<label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label>`}</div>` : ''}${out('runb')}
+      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
       <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
@@ -846,7 +848,7 @@ R.cardio = {
     const me = (d.runwho || (window.HW ? 'me' : 'c')) === 'me', rs = me ? d.runsex : sex, ra = me ? num(d.runage) : age;
     const u = runRate(rs, ra, secs(d.run)), rr = d.runres || (d.runfail === true ? 'fail' : '');
     const cls = d.run ? (u ? bar(T.runCats, u.i) + `<small>الجدولان 11-15 و11-16 · الفئة العمرية ${T.runAges[u.ai]}</small>` : (rs && isFinite(ra) ? '<small>لا توجد معايير لهذا العمر (20–69)، أو الوقت غير مكتوب بصيغة min:sec</small>' : (me ? '<small>للتصنيف: اختاري الجنس واكتبي العمر</small>' : need))) : '';
-    o('runb', rr === 'fail' ? '<span class="pill c4">فشل: توقف قبل إكمال المسافة</span>' : rr === 'pass' ? '<span class="pill c0">نجح: أكمل 1.5 ميل بدون توقف</span>' + (d.run ? '<div style="margin-top:6px"><b>تقييم النجاح حسب الوقت:</b></div>' + cls : '<small>اكتبي الوقت لمعرفة التقييم (ممتاز جداً … ضعيف جداً)</small>') : (window.HW || CTX.mode === 'blank' ? '' : cls));
+    o('runb', rr === 'fail' ? '<span class="pill c4">فشل: توقف قبل إكمال المسافة</span>' : rr === 'pass' ? '<span class="pill c0">نجح: أكمل 1.5 ميل بدون توقف</span>' + (window.HW ? '' : d.run ? '<div style="margin-top:6px"><b>تقييم النجاح حسب الوقت:</b></div>' + cls : '<small>اكتبي الوقت لمعرفة التقييم (ممتاز جداً … ضعيف جداً)</small>') : (window.HW || CTX.mode === 'blank' ? '' : cls));
     const v = [16, 17, 18, 19, 20].map(m => num(get(d, 'vt2.' + m))).filter(isFinite);
     if (v.length) { const a = v.reduce((x, y) => x + y, 0) / v.length; o('vt2a', f1(a)); o('vt2', `<b>${Math.round(a * 0.95)}</b> نبضة/دقيقة` + (v.length < 5 ? ' <small>(أقل من 5 قراءات)</small>' : '')); } else { o('vt2a', ''); o('vt2', ''); }
   },
