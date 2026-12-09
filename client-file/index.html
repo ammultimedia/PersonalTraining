@@ -587,9 +587,7 @@ function sheetHead(f, extra = '') {
     <div class="who"><span>اسم العميل: <b>${CTX.mode === 'blank' ? '<i class="blankline"></i>' : esc(c.name || '')}</b></span><span>التاريخ: <b>${CTX.mode === 'blank' ? '<i class="blankline sh"></i>' : esc(extra || (CTX.d && CTX.d.date) || today())}</b></span></div>
   </header>`;
 }
-const sheetFoot = (x = '') => window.HW
-  ? `<footer class="sf">${x === PARQ.credit ? '<p><span dir="ltr">© 2020 PAR-Q+ Collaboration</span></p>' : ''}<p><span dir="ltr">NASM® (National Academy of Sports Medicine)</span> علامة تجارية مسجلة.</p></footer>`
-  : `<footer class="sf">${x ? `<p>${x}</p>` : ''}<p>${NASM_CREDIT}</p></footer>`;
+const sheetFoot = (x = '') => `<footer class="sf">${x === PARQ.credit ? '<p><span dir="ltr">© 2020 PAR-Q+ Collaboration</span></p>' : ''}<p><span dir="ltr">NASM® (National Academy of Sports Medicine)</span> علامة تجارية مسجلة.</p></footer>`;
 
 
 /* ---------- "ما هو هذا الاختبار؟" (book wording, plain language) ---------- */
