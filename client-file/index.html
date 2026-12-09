@@ -138,6 +138,7 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
 #pdfhost{position:absolute;left:0;top:0;z-index:2147483000;background:#fff;direction:rtl}
 #pdfhost .sheet{padding:0 45px!important;margin:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;width:auto!important}
 #pdfhost.land .sheet{padding:0 30px!important}
+.okall{margin:2px 0 8px}.okall .cb{font-weight:700}
 /* ---------- print ---------- */
 /* margin 0 leaves no room for the browser's own header/footer (site link, date) */
 @page{size:A4;margin:0}
@@ -567,7 +568,7 @@ function choice(k, opts, o = {}) {
   const v = V(k) || o.def, n = 'r_' + k.replace(/\W/g, '_');
   return `<span class="yn">${opts.map(([x, l]) => `<label class="rb"><input type="radio" name="${n}" data-k="${k}" value="${x}"${v === x ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`).join('')}</span>`;
 }
-function chk(k, l) { return `<label class="cb"><input type="checkbox" data-k="${k}"${V(k) === true ? ' checked' : ''}${ro()}><span>${l}</span></label>`; }
+function chk(k, l, o = {}) { return `<label class="cb"><input type="checkbox" data-k="${k}"${V(k) === true || o.on ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`; }
 function sig(k, label) {
   const v = V(k);
   return `<div class="sigw"><div class="sigl">${label}</div><div class="sig" data-sig="${k}"><canvas></canvas>${v ? `<img src="${v}" alt="توقيع">` : ''}</div>${CTX.mode === 'edit' ? `<button type="button" class="lnk" data-sigclear="${k}">مسح التوقيع</button>` : ''}</div>`;
@@ -608,9 +609,9 @@ const WHAT = {
 };
 const what = k => `<details class="what np"><summary>ما هو هذا الاختبار؟</summary><p>${WHAT[k].replace(/(\d+(?:\.\d+)?[–-]\d+(?:\.\d+)?)/g, '<span dir="ltr">$1</span>')}</p></details>`;
 /* ================= FORMS ================= */
-const VF = window.HW ? FORMS.slice(0, 4) : FORMS;
-function kindOf(c) { return FORMS.slice(4).some(f => R[f.id] && R[f.id].status(fd(c, f.id)) > 0) ? 'full' : (c.kind || 'full'); }
-function scopeOf(c) { return kindOf(c) === 'short' ? FORMS.slice(0, 4) : FORMS; }
+const VF = window.HW ? FORMS.slice(0, 6) : FORMS;
+function kindOf(c) { if (window.HW) return 'short'; return FORMS.slice(4).some(f => R[f.id] && R[f.id].status(fd(c, f.id)) > 0) ? 'full' : (c.kind || 'full'); }
+function scopeOf(c) { return window.HW ? VF : kindOf(c) === 'short' ? FORMS.slice(0, 4) : FORMS; }
 function kindBadge(c) { return kindOf(c) === 'short' ? '<span class="kb ks">تقييم مختصر</span>' : '<span class="kb kf">تقييم كامل</span>'; }
 const R = {};
 
@@ -731,7 +732,7 @@ function runRate(sex, age, s) {
   if (!sex || !isFinite(age) || !isFinite(s) || age < 20 || age > 69) return null;
   const ai = Math.min(4, Math.floor((age - 20) / 10)); const tb = T.run[sex]; let i = tb.findIndex(r => s <= rangeHi(r[ai])); if (i < 0) i = 5; return { i, ai };
 }
-function hwRunOn() { return `<p class="runon">تطبيق الاختبار على: <b>${S.trainer.name ? esc(S.trainer.name) : '<span class="np" style="color:#b5473a">اكتبي اسمك (اسم المدربة) في صفحة «الواجب»</span>'}</b> (المدربة)</p>`; }
+function hwRunOn() { const c = CTX.c || {}; return `<div class="grid2"><label>تم هذا الاختبار على: ${choice('runwho', [['me', 'المدربة' + (S.trainer.name ? ': ' + esc(S.trainer.name) : '')], ['c', 'العميل' + (c.name ? ': ' + esc(c.name) : '')]], { re: 1 })}</label></div>`; }
 function runWhoHtml() { return `<div class="grid2"><label>من أجرى الاختبار؟ ${choice('runwho', [['me', 'أنا (المدربة)'], ['c', 'العميل']], { re: 1, def: window.HW ? 'me' : 'c' })}</label></div>
       ${(V('runwho') || (window.HW ? 'me' : 'c')) === 'me' ? `<div class="grid2"><label>الجنس ${choice('runsex', [['f', 'أنثى'], ['m', 'ذكر']])}</label><label>العمر ${inp('runage', { t: 'num', w: '5em' })}</label></div><p class="tip">التصنيف يُحسب بجنسك وعمرك أنتِ، لا العميل.</p>` : ''}`; }
 function bar(cats, i, good = 'خضراء') {
@@ -815,7 +816,7 @@ R.cardio = {
       ${window.HW ? hwRunOn() : runWhoHtml()}
       <div class="grid2"><label>1. النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']], { re: 1 })}</label></div>
       ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec)${window.HW ? ' <small>(اختياري)</small>' : ''} ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label>${window.HW ? '' : `<label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label>`}</div>` : ''}${out('runb')}
-      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: هذا الاختبار على نفسك. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
+      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: حدّدي على من طُبّق الاختبار. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
       <section class="box vt"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
@@ -848,7 +849,7 @@ R.dyn = {
     const f = FORMS.find(x => x.id === 'dyn');
     let h = sheetHead(f);
     DYN.forEach((t, ti) => {
-      h += `<section class="box"><h3>${t.h}</h3><table class="ft"><thead><tr><th>العرض</th><th>نقاط تفتيش السلسلة الحركية</th><th>الملاحظة</th><th>ملاحظات</th></tr></thead><tbody>`;
+      h += `<section class="box"><h3>${t.h}</h3><p class="okall">${chk(`none.t${ti}`, 'لا توجد إعاقات حركية (حركة مثالية)')}</p><table class="ft"><thead><tr><th>العرض</th><th>نقاط تفتيش السلسلة الحركية</th><th>الملاحظة</th><th>ملاحظات</th></tr></thead><tbody>`;
       t.rows.forEach((r, ri) => {
         const k = `t${ti}.${ri}`;
         let a = r[3] === 'lr' ? chk(k + '.l', 'اليسرى') + chk(k + '.r', 'اليمنى')
@@ -870,7 +871,7 @@ R.dyn = {
     return k;
   },
   calc(root = document) { const e = root.querySelector('#o_auto'); if (e) e.innerHTML = solBox(R.dyn.keys(CTX.d)); },
-  status(d) { return d && Object.keys(d).length > 1 ? (d.over || d.under ? 2 : 1) : 0; }
+  status(d) { if (!d) return 0; if (d.over || d.under || DYN.every((t, ti) => get(d, `none.t${ti}`) === true)) return 2; return Object.keys(d).length > 1 || d.none ? 1 : 0; }
 };
 
 /* ---- 6. Static posture ---- */
@@ -879,17 +880,22 @@ R.stat = {
     const f = FORMS.find(x => x.id === 'stat');
     let h = sheetHead(f);
     STAT_VIEWS.forEach((v, vi) => {
-      h += `<section class="box"><h3>${v}</h3><table class="ft"><thead><tr><th style="width:40%">نقاط تفتيش السلسلة الحركية</th><th>الملاحظات</th></tr></thead><tbody>${STAT_PTS.map((p, pi) => `<tr><td><b>${p}</b></td><td>${inp(`v${vi}.${pi}`, { al: v + ' ' + p })}</td></tr>`).join('')}</tbody></table></section>`;
+      h += `<section class="box"><h3>${v}</h3><p class="okall">${chk(`okv.${vi}`, 'جميع النقاط في هذا المنظر: قوام محايد (لا توجد انحرافات)', { re: 1 })}</p><table class="ft"><thead><tr><th style="width:40%">نقاط تفتيش السلسلة الحركية</th><th>الملاحظات</th></tr></thead><tbody>${STAT_PTS.map((p, pi) => `<tr><td><b>${p}</b></td><td>${chk(`ok.v${vi}p${pi}`, 'قوام محايد', { on: V(`okv.${vi}`) === true })} ${inp(`v${vi}.${pi}`, { al: v + ' ' + p, ph: 'أو اكتبي الانحراف' })}</td></tr>`).join('')}</tbody></table></section>`;
     });
     h += `<section class="box"><h3>هل هناك دليل على متلازمة التشوه القوامي؟</h3><div class="grid3">
-      ${chk('pds.l', 'التقعر القطني')}${chk('pds.k', 'التحدب الظهري')}${chk('pds.f', 'متلازمة القدم المسطحة (Pes planus distortion syndrome)')}</div>${inp('pds.n', { ph: 'ملاحظات' })}
+      ${chk('pds.l', 'التقعر القطني')}${chk('pds.k', 'التحدب الظهري')}${chk('pds.f', 'متلازمة القدم المسطحة (Pes planus distortion syndrome)')}${chk('pds.none', 'لا يوجد دليل على متلازمة تشوه قوامي')}</div>${inp('pds.n', { ph: 'ملاحظات' })}
       <div class="grid2"><label>عضلات يحتمل أن تكون <b>نشطة</b> ${area('over')}</label><label>عضلات يحتمل أن تكون <b>غير نشطة</b> ${area('under')}</label></div>
       <div class="np auto"><h4>اقتراح تلقائي من جداول الفصل 12</h4>${out('auto')}<button type="button" class="btn" data-copysol="1">نسخ الاقتراح إلى الخانتين</button></div></section>`;
     return h + sheetFoot();
   },
   keys(d) { return [['pds.f', 'pes'], ['pds.l', 'lcs'], ['pds.k', 'ucs']].filter(([k]) => get(d, k) === true).map(x => x[1]); },
   calc(root = document) { const e = root.querySelector('#o_auto'); if (e) e.innerHTML = solBox(R.stat.keys(CTX.d)); },
-  status(d) { return d && Object.keys(d).length > 1 ? 1 : 0; }
+  status(d) {
+    if (!d) return 0;
+    const pts = STAT_VIEWS.every((v, vi) => get(d, `okv.${vi}`) === true || STAT_PTS.every((p, pi) => get(d, `ok.v${vi}p${pi}`) === true || String(get(d, `v${vi}.${pi}`) ?? '').trim()));
+    const pds = ['l', 'k', 'f', 'none'].some(x => get(d, 'pds.' + x) === true);
+    return pts && pds ? 2 : (Object.keys(d).length > 1 || d.ok || d.okv || d.pds ? 1 : 0);
+  }
 };
 
 /* ---- 7. Annual / monthly plan ---- */
@@ -1019,7 +1025,7 @@ function vClient(c) {
   const a = cur(c);
   CTX = { mode: 'edit', c, d: c };
   app().innerHTML = `<section class="panel"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ ${esc(c.name)}</p>
-    <h1>${esc(c.name)} ${kindBadge(c)}</h1>${kindOf(c) === 'short' ? `<p class="muted">تقييم مختصر: النماذج 1–4 فقط.${window.HW ? '' : ` لتحويله إلى تقييم كامل أكملي النماذج 5–8 من <a href="index.html#/c/${c.id}">الملف الكامل</a>.`}</p>` : ''}
+    <h1>${esc(c.name)} ${kindBadge(c)}</h1>${kindOf(c) === 'short' ? `<p class="muted">${window.HW ? 'تقييم مختصر: النماذج 1–6. يمكنك التوقف عند أي نموذج، ويُحفظ في الملف ما تمّت تعبئته فقط.' : 'تقييم مختصر: النماذج 1–4 فقط.'}${window.HW ? '' : ` لتحويله إلى تقييم كامل أكملي النماذج 5–8 من <a href="index.html#/c/${c.id}">الملف الكامل</a>.`}</p>` : ''}
     <div class="cgrid"><div class="box"><h3>بيانات العميل</h3><div class="grid2">
       <label>الاسم ${inp('name')}</label><label>الجنس <select class="f" data-k="sex"><option value="">—</option><option value="f"${c.sex === 'f' ? ' selected' : ''}>أنثى</option><option value="m"${c.sex === 'm' ? ' selected' : ''}>ذكر</option></select></label>
       <label>العمر ${inp('age', { t: 'num' })}</label><label>الهاتف ${inp('phone', { im: 'tel' })}</label>
@@ -1049,7 +1055,7 @@ function vForm(c, id) {
   const i = FORMS.findIndex(f => f.id === id), f = FORMS[i];
   const a = cur(c), isA = id === 'body' || id === 'cardio';
   PNAME = `ملف العميل - ${c.name} - ${f.n} ${f.a} - ${isA ? a.date : today()}`;
-  const hwNav = `<div class="row">${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}${i === VF.length - 1 ? `<a class="btn pri" href="#/c/${c.id}">✓ انتهيت: الذهاب إلى صفحة العميل لحفظ الملف كاملًا</a>` : ''}</div>${i === VF.length - 1 ? '<p class="tip">في صفحة العميل اضغطي «حفظ PDF / طباعة: الملف كاملًا»، ويُحفظ التقييم كله في ملف واحد.</p>' : ''}`;
+  const hwNav = `<div class="row">${i > 0 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i - 1].id}">→ السابق</a>` : ''}${i < VF.length - 1 ? `<a class="btn" href="#/c/${c.id}/${FORMS[i + 1].id}">التالي ←</a>` : ''}${i === VF.length - 1 ? `<a class="btn pri" href="#/c/${c.id}">✓ انتهيت: الذهاب إلى صفحة العميل لحفظ الملف كاملًا</a>` : `<a class="btn" href="#/c/${c.id}">إنهاء التقييم هنا وحفظ الملف</a>`}</div>${i === VF.length - 1 ? '<p class="tip">في صفحة العميل اضغطي «حفظ PDF / طباعة: الملف كاملًا»، ويُحفظ التقييم كله في ملف واحد.</p>' : ''}`;
   app().innerHTML = `<section class="panel np"><p class="crumb"><a href="#/">${window.HW ? 'الواجب' : 'العملاء'}</a> ‹ <a href="#/c/${c.id}">${esc(c.name)}</a> ‹ ${f.n}. ${f.a}</p>
     <nav class="stepper">${VF.map(x => `<a href="#/c/${c.id}/${x.id}" class="${x.id === id ? 'on' : ''} s${R[x.id].status(fd(c, x.id))}" title="${x.a}">${x.n}</a>`).join('')}</nav>
     ${isA ? `<div class="adate">التقييم: <select class="f" id="asel">${c.a.map(x => `<option value="${x.id}"${x === a ? ' selected' : ''}>${x.date}</option>`).join('')}</select> <label>التاريخ <input class="f" type="date" id="adt" value="${a.date}"></label> <button class="btn" id="anew">+ إعادة تقييم جديدة</button></div>` : ''}
