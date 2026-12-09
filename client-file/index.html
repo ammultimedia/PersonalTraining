@@ -139,7 +139,11 @@ td .cb{border:0;padding:0;min-height:28px;background:none}
 #pdfhost{position:absolute;left:0;top:0;z-index:2147483000;background:#fff;direction:rtl}
 #pdfhost .sheet{padding:0 45px!important;margin:0!important;box-shadow:none!important;border-radius:0!important;max-width:none!important;width:auto!important}
 #pdfhost.land .sheet{padding:0 30px!important}
-.okall{margin:2px 0 8px}.okall .cb{font-weight:700}
+.okall{margin:4px 0 10px}
+.cb.okc{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#E6F6EE;border:1.5px solid #6CC49A;color:#0F5E44;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cb.okc.on,.cb.okc:has(input:checked){background:#1E9E6A!important;border-color:#1E9E6A!important;color:#fff!important}
+@media print{.cb.okc{background:#E6F6EE!important;border:1.5px solid #6CC49A!important}}
+.lr2{display:grid;grid-template-columns:repeat(2,max-content);gap:6px 32px;margin-bottom:6px}.lr2 .cb{white-space:nowrap;margin:0}
 /* ---------- print ---------- */
 @media print{footer.sf{break-before:avoid;page-break-before:avoid}}
 .rng{display:block;color:#456;margin-top:2px}
@@ -572,7 +576,7 @@ function choice(k, opts, o = {}) {
   const v = V(k) || o.def, n = 'r_' + k.replace(/\W/g, '_');
   return `<span class="yn">${opts.map(([x, l]) => `<label class="rb"><input type="radio" name="${n}" data-k="${k}" value="${x}"${v === x ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`).join('')}</span>`;
 }
-function chk(k, l, o = {}) { return `<label class="cb"><input type="checkbox" data-k="${k}"${V(k) === true || o.on ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`; }
+function chk(k, l, o = {}) { return `<label class="cb${o.cls ? ' ' + o.cls : ''}${o.cls && (V(k) === true || o.on) ? ' on' : ''}"><input type="checkbox" data-k="${k}"${V(k) === true || o.on ? ' checked' : ''}${ro()}${o.re ? ' data-re="1"' : ''}><span>${l}</span></label>`; }
 function sig(k, label) {
   const v = V(k);
   return `<div class="sigw"><div class="sigl">${label}</div><div class="sig" data-sig="${k}"><canvas></canvas>${v ? `<img src="${v}" alt="توقيع">` : ''}</div>${CTX.mode === 'edit' ? `<button type="button" class="lnk" data-sigclear="${k}">مسح التوقيع</button>` : ''}</div>`;
@@ -856,17 +860,18 @@ R.dyn = {
     const f = FORMS.find(x => x.id === 'dyn');
     let h = sheetHead(f);
     DYN.forEach((t, ti) => {
-      h += `<section class="box"><h3>${t.h}</h3><p class="okall">${chk(`none.t${ti}`, 'لا توجد إعاقات حركية (حركة مثالية)')}</p><table class="ft"><thead><tr><th>العرض</th><th>نقاط تفتيش السلسلة الحركية</th><th>الملاحظة</th><th>ملاحظات</th></tr></thead><tbody>`;
+      h += `<section class="box"><h3>${t.h}</h3><p class="okall">${chk(`none.t${ti}`, 'لا توجد إعاقات حركية (حركة مثالية)', { cls: 'okc', re: 1 })}</p><table class="ft"><thead><tr><th>العرض</th><th>نقاط تفتيش السلسلة الحركية</th><th>الملاحظة</th><th>ملاحظات</th></tr></thead><tbody>`;
       t.rows.forEach((r, ri) => {
         const k = `t${ti}.${ri}`;
-        let a = r[3] === 'lr' ? chk(k + '.l', 'اليسرى') + chk(k + '.r', 'اليمنى')
-          : r[3] === 'lrio' ? `<div>${chk(k + '.li', 'اليسرى للداخل')}${chk(k + '.ri', 'اليمنى للداخل')}</div><div>${chk(k + '.lo', 'اليسرى للخارج')}${chk(k + '.ro', 'اليمنى للخارج')}</div>`
-          : r[3] === 'pp' ? chk(k + '.push', 'الدفع') + chk(k + '.pull', 'السحب') : chk(k + '.y', 'نعم');
+        // right and left (or push and pull) sit in two separate columns with clear space between them
+        let a = r[3] === 'lr' ? `<div class="lr2">${chk(k + '.r', 'اليمنى')}${chk(k + '.l', 'اليسرى')}</div>`
+          : r[3] === 'lrio' ? `<div class="lr2">${chk(k + '.ri', 'اليمنى للداخل')}${chk(k + '.li', 'اليسرى للداخل')}${chk(k + '.ro', 'اليمنى للخارج')}${chk(k + '.lo', 'اليسرى للخارج')}</div>`
+          : r[3] === 'pp' ? `<div class="lr2">${chk(k + '.push', 'الدفع')}${chk(k + '.pull', 'السحب')}</div>` : chk(k + '.y', 'نعم');
         h += `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${a}${inp(k + '.n', { ph: 'ملاحظة' })}</td></tr>`;
       });
       h += `</tbody></table></section>`;
     });
-    h += `<section class="box"><p class="muted np">لتحديد العضلات مفرطة النشاط (Overactive) أو الخاملة (Underactive)، قارني ملاحظاتك بالرسم البياني لحلول تقييم الوضعية.</p>
+    h += `<section class="box${CTX.mode !== 'blank' && DYN.every((t, ti) => V(`none.t${ti}`) === true) ? ' np' : ''}"><p class="muted np">لتحديد العضلات مفرطة النشاط (Overactive) أو الخاملة (Underactive)، قارني ملاحظاتك بالرسم البياني لحلول تقييم الوضعية.</p>
       <div class="grid2"><label>عضلات مفرطة النشاط ${area('over')}</label><label>عضلات خاملة ${area('under')}</label></div>
       <div class="np auto"><h4>اقتراح تلقائي من جداول الفصل 12</h4>${out('auto')}<button type="button" class="btn" data-copysol="1">نسخ الاقتراح إلى الخانتين</button></div></section>`;
     return h + sheetFoot();
@@ -887,11 +892,11 @@ R.stat = {
     const f = FORMS.find(x => x.id === 'stat');
     let h = sheetHead(f);
     STAT_VIEWS.forEach((v, vi) => {
-      h += `<section class="box"><h3>${v}</h3><p class="okall">${chk(`okv.${vi}`, 'جميع النقاط في هذا المنظر: قوام محايد (لا توجد انحرافات)', { re: 1 })}</p><table class="ft"><thead><tr><th style="width:40%">نقاط تفتيش السلسلة الحركية</th><th>الملاحظات</th></tr></thead><tbody>${STAT_PTS.map((p, pi) => `<tr><td><b>${p}</b></td><td>${chk(`ok.v${vi}p${pi}`, 'قوام محايد', { on: V(`okv.${vi}`) === true })} ${inp(`v${vi}.${pi}`, { al: v + ' ' + p, ph: 'أو اكتبي الانحراف' })}</td></tr>`).join('')}</tbody></table></section>`;
+      h += `<section class="box"><h3>${v}</h3><p class="okall">${chk(`okv.${vi}`, 'جميع النقاط في هذا المنظر: قوام محايد (لا توجد انحرافات)', { re: 1, cls: 'okc' })}</p><table class="ft"><thead><tr><th style="width:40%">نقاط تفتيش السلسلة الحركية</th><th>الملاحظات</th></tr></thead><tbody>${STAT_PTS.map((p, pi) => `<tr><td><b>${p}</b></td><td>${chk(`ok.v${vi}p${pi}`, 'قوام محايد', { on: V(`okv.${vi}`) === true })} ${inp(`v${vi}.${pi}`, { al: v + ' ' + p, ph: 'أو اكتبي الانحراف' })}</td></tr>`).join('')}</tbody></table></section>`;
     });
     h += `<section class="box"><h3>هل هناك دليل على متلازمة التشوه القوامي؟</h3><div class="grid3">
-      ${chk('pds.l', 'التقعر القطني')}${chk('pds.k', 'التحدب الظهري')}${chk('pds.f', 'متلازمة القدم المسطحة (Pes planus distortion syndrome)')}${chk('pds.none', 'لا يوجد دليل على متلازمة تشوه قوامي')}</div>${inp('pds.n', { ph: 'ملاحظات' })}
-      <div class="grid2"><label>عضلات يحتمل أن تكون <b>نشطة</b> ${area('over')}</label><label>عضلات يحتمل أن تكون <b>غير نشطة</b> ${area('under')}</label></div>
+      ${chk('pds.l', 'التقعر القطني')}${chk('pds.k', 'التحدب الظهري')}${chk('pds.f', 'متلازمة القدم المسطحة (Pes planus distortion syndrome)')}</div><p class="okall">${chk('pds.none', 'لا يوجد دليل على متلازمة تشوه قوامي', { cls: 'okc', re: 1 })}</p>${inp('pds.n', { ph: 'ملاحظات' })}
+      <div class="grid2${V('pds.none') === true ? ' np' : ''}"><label>عضلات يحتمل أن تكون <b>نشطة</b> ${area('over')}</label><label>عضلات يحتمل أن تكون <b>غير نشطة</b> ${area('under')}</label></div>
       <div class="np auto"><h4>اقتراح تلقائي من جداول الفصل 12</h4>${out('auto')}<button type="button" class="btn" data-copysol="1">نسخ الاقتراح إلى الخانتين</button></div></section>`;
     return h + sheetFoot();
   },
