@@ -1222,16 +1222,27 @@ function calcTests(root = document) {
 }
 
 /* ---------- binding ---------- */
+// choices that clear each other: "no problem" removes the problems and the muscle lists, and a problem removes "no problem"
+function linkFields(k, v) {
+  const d = CTX.d; if (!d || v !== true) return false;
+  if (k === 'pds.none') { d.pds = { none: true, ...(d.pds && d.pds.n ? { n: d.pds.n } : {}) }; d.over = ''; d.under = ''; return true; }
+  if (/^pds\.[lkf]$/.test(k) && d.pds && d.pds.none) { d.pds.none = false; return true; }
+  let m = k.match(/^none\.t(\d)$/);
+  if (m) { delete d['t' + m[1]]; if (DYN.every((t, ti) => get(d, `none.t${ti}`) === true)) { d.over = ''; d.under = ''; } return true; }
+  m = k.match(/^t(\d)\.\d+\.(?!n$)/);
+  if (m && get(d, `none.t${m[1]}`) === true) { d.none['t' + m[1]] = false; return true; }
+  return false;
+}
 function bind(after, rerender) {
   $$('[data-k]', app()).forEach(el => {
     const k = el.dataset.k;
     const h = () => {
       let v = el.type === 'checkbox' ? el.checked : el.value;
       if (el.type === 'radio' && !el.checked) return;
-      set(CTX.d, k, v); save();
+      set(CTX.d, k, v); const linked = linkFields(k, v); save();
       if (el.tagName === 'TEXTAREA') fit(el);
-      if (el.dataset.re && rerender) { const y = scrollY; rerender(); scrollTo(0, y); return; }
-      if (el.dataset.re && !rerender) { route(); return; }
+      if ((el.dataset.re || linked) && rerender) { const y = scrollY; rerender(); scrollTo(0, y); return; }
+      if ((el.dataset.re || linked) && !rerender) { route(); return; }
       after && after();
     };
     el.addEventListener(el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input', h);
