@@ -772,7 +772,7 @@ R.body = {
         return s.lr ? `<tr><td><b>${s.a}</b><small>${s.d}</small></td>${cell(s.id + '_r', 1, s.a + ' الأيمن 1')}${cell(s.id + '_l', 1, s.a + ' الأيسر 1')}${cell(s.id + '_r', 2, s.a + ' الأيمن 2')}${cell(s.id + '_l', 2, s.a + ' الأيسر 2')}<td>${sd('_r')}${out('ca_' + s.id + '_r')}</td><td>${sd('_l')}${out('ca_' + s.id + '_l')}</td></tr>`
           : `<tr><td><b>${s.a}</b><small>${s.d}</small></td><td colspan="2">${inp('c.' + s.id + '.1', { t: 'num', al: s.a + ' 1' })}</td><td colspan="2">${inp('c.' + s.id + '.2', { t: 'num', al: s.a + ' 2' })}</td><td colspan="2">${out('ca_' + s.id)}</td></tr>`; }).join('')}
       </tbody></table>
-      <div class="grid2 res2"><span class="kv"><span>خطر محيط الخصر (الجدول 11-3):</span> ${out('wr')}</span><span class="kv"><span>نسبة الخصر إلى الحوض (WHR):</span> ${out('whr')} ${out('whrc')}</span></div><p class="tip np">WHR = الخصر ÷ الوركان (الحوض).</p></section>
+      <div class="grid2 res2"><span class="kv"><span>خطر محيط الخصر:</span> ${out('wr')}</span><span class="kv"><span>نسبة الخصر إلى الحوض (WHR):</span> ${out('whr')} ${out('whrc')}</span></div><p class="tip np">WHR = الخصر ÷ الوركان (الحوض).</p></section>
       <section class="box fatbox${V('fatm') === 'bia' && !bl ? '' : ' fatpg'}"><h3>نسبة دهون الجسم <span class="en">Body fat</span></h3>
       <label>طريقة قياس الدهون: ${choice('fatm', [['cal', 'جهاز Caliper (طيات الجلد)'], ['bia', 'جهاز InBody']], { re: 1, def: 'cal' })}</label>`;
     if (V('fatm') === 'bia' && !bl) {
@@ -828,22 +828,22 @@ R.cardio = {
       <p class="tip np">RHR: بالنبض الكعبري، بالسبابة والوسطى، لمدة 60 ثانية (أدق وقت: صباحًا قبل النهوض). ضربات القلب القصوى: تُدخل يدويًا حاليًا، ويُضاف حسابها عند الفصل المختص.</p></section>
       <section class="box"><h3>اختبار الخطوة (YMCA 3-minute step test)</h3>${what('ymca')}
       <label>انتعاش معدل ضربات القلب (عدد النبضات خلال 60 ثانية): ${inp('ymca', { t: 'num', w: '6em' })}</label>${out('ymcab')}
-      <p class="tip">صندوق 12 إنش (30 سم)، 96 خطوة/دقيقة لمدة 3 دقائق، ثم جس النبض الكعبري خلال 5 ثوانٍ والعد 60 ثانية (العد يبدأ من الصفر). الجدول 11-13.</p><p class="np"><a class="btn" href="ymca-timer.html">افتحي مؤقّت الاختبار بالصوت</a></p></section>
+      <p class="tip np">صندوق 12 إنش (30 سم)، 96 خطوة/دقيقة لمدة 3 دقائق، ثم جس النبض الكعبري خلال 5 ثوانٍ والعد 60 ثانية (العد يبدأ من الصفر). الجدول 11-13.</p><p class="np"><a class="btn" href="ymca-timer.html">افتحي مؤقّت الاختبار بالصوت</a></p></section>
       <section class="box"><h3>اختبار روكبورت للمشي (Rockport walk test)</h3>${what('rock')}
       <div class="grid2"><label>الوقت (min:sec) ${inp('rock', { w: '6em', ph: '12:30', im: 'decimal' })}</label><label>معدل ضربات القلب ${inp('rockhr', { t: 'num', w: '6em' })}</label></div>${out('rockb')}
-      <p class="tip">مشي 1 ميل (1.6 كم) بأسرع ما يمكن، بدون جري. المعايير لعمر 30–69 (الجدول 11-14).</p></section>
+      <p class="tip np">مشي 1 ميل (1.6 كم) بأسرع ما يمكن، بدون جري. المعايير لعمر 30–69 (الجدول 11-14).</p></section>
       <section class="box"><h3>الجري مسافة 1.5 ميل (2.4 كم)</h3>${what('run')}
       ${window.HW ? hwRunOn() : runWhoHtml()}
       <div class="grid2"><label>1. النتيجة ${choice('runres', [['pass', 'نجح: أكمل 1.5 ميل بدون توقف'], ['fail', 'فشل: توقف قبل إكمال المسافة']], { re: 1 })}</label></div>
       ${(V('runres') === 'pass' || CTX.mode === 'blank') ? `<div class="grid2"><label>2. وقت إكمال المسافة (min:sec)${window.HW ? ' <small>(اختياري)</small>' : ''} ${inp('run', { w: '6em', ph: '11:45', im: 'decimal' })}</label>${window.HW ? '' : `<label>معدل ضربات القلب ${inp('runhr', { t: 'num', w: '6em' })}</label>`}</div>` : ''}${out('runb')}
-      <p class="tip">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: حدّدي على من طُبّق الاختبار. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
+      <p class="tip np">الجري متواصل لمسافة 1.5 ميل (2.4 كم) بأسرع ما يمكن. الكتاب يصنّف النتيجة من الوقت حسب العمر والجنس (الجدولان 11-15 و11-16، لعمر 20–69).</p>${window.HW ? '<p class="tip hwn">في الواجب: حدّدي على من طُبّق الاختبار. المطلوب: نجح أو فشل، والوقت اختياري.</p>' : ''}</section>
       <section class="box vt${CTX.mode !== 'blank' && !hasVt(CTX.d) ? ' np' : ''}"><h3>اختبار الحديث (Talk test): عتبة التهوية 1 و2 (VT1/VT2)</h3>
       <div class="grid3"><label>الوقت حتى VT1 ${inp('vt1t', { w: '6em' })}</label><label>معدل ضربات القلب في VT1 ${inp('vt1hr', { t: 'num', w: '6em' })}</label><label>السرعة / الميل / الواط عند VT1 ${inp('vt1w', { w: '8em' })}</label></div>
       <h4>VT2: اختبار 20 دقيقة · النبض في آخر 5 دقائق</h4>
       <div class="grid5">${[16, 17, 18, 19, 20].map(m => `<label>الدقيقة ${m} ${inp('vt2.' + m, { t: 'num', w: '5em' })}</label>`).join('')}</div>
       <p>المتوسط: ${out('vt2a')} × 0.95 = <b>VT2</b> ${out('vt2')}</p>
       <div class="grid2"><label>الوقت حتى VT2 / مؤشر الأداء ${inp('vt2t', { w: '8em' })}</label><label>أو إدخال VT2 يدويًا ${inp('vt2m', { t: 'num', w: '6em' })}</label></div>
-      <p class="tip">VT1: يصبح التحدث المتواصل «صعبًا لكن ممكنًا» (50% دهون و50% كربوهيدرات). VT2: لأصحاب أهداف الأداء فقط؛ متوسط آخر 5 دقائق × 0.95 (الكتاب ص 357–358).</p></section>
+      <p class="tip np">VT1: يصبح التحدث المتواصل «صعبًا لكن ممكنًا» (50% دهون و50% كربوهيدرات). VT2: لأصحاب أهداف الأداء فقط؛ متوسط آخر 5 دقائق × 0.95 (الكتاب ص 357–358).</p></section>
       <section class="box np"><h3>معايير إنهاء الاختبار (الشكل 11-3)</h3><ol class="small">${T.term.map(x => `<li>${x}</li>`).join('')}</ol></section>`;
     return h + sheetFoot();
   },
@@ -857,7 +857,7 @@ R.cardio = {
     const r = rockRate(sex, age, secs(d.rock)); o('rockb', d.rock ? (r ? bar(T.rockCats, r.i) + (r.out ? '<small class="warn">العمر خارج 30–69: التصنيف للاسترشاد فقط</small>' : '') : need) : '');
     const me = (d.runwho || (window.HW ? 'me' : 'c')) === 'me', rs = me ? d.runsex : sex, ra = me ? num(d.runage) : age;
     const u = runRate(rs, ra, secs(d.run)), rr = d.runres || (d.runfail === true ? 'fail' : '');
-    const cls = d.run ? (u ? bar(T.runCats, u.i) + `<small>الجدولان 11-15 و11-16 · الفئة العمرية ${T.runAges[u.ai]}</small>` : (rs && isFinite(ra) ? '<small>لا توجد معايير لهذا العمر (20–69)، أو الوقت غير مكتوب بصيغة min:sec</small>' : (me ? '<small>للتصنيف: اختاري الجنس واكتبي العمر</small>' : need))) : '';
+    const cls = d.run ? (u ? bar(T.runCats, u.i) + `<small>الفئة العمرية ${T.runAges[u.ai]}</small>` : (rs && isFinite(ra) ? '<small>لا توجد معايير لهذا العمر (20–69)، أو الوقت غير مكتوب بصيغة min:sec</small>' : (me ? '<small>للتصنيف: اختاري الجنس واكتبي العمر</small>' : need))) : '';
     o('runb', rr === 'fail' ? '<span class="pill c4">فشل: توقف قبل إكمال المسافة</span>' : rr === 'pass' ? '<span class="pill c0">نجح: أكمل 1.5 ميل بدون توقف</span>' + (window.HW ? '' : d.run ? '<div style="margin-top:6px"><b>تقييم النجاح حسب الوقت:</b></div>' + cls : '<small>اكتبي الوقت لمعرفة التقييم (ممتاز جداً … ضعيف جداً)</small>') : (window.HW || CTX.mode === 'blank' ? '' : cls));
     const v = [16, 17, 18, 19, 20].map(m => num(get(d, 'vt2.' + m))).filter(isFinite);
     if (v.length) { const a = v.reduce((x, y) => x + y, 0) / v.length; o('vt2a', f1(a)); o('vt2', `<b>${Math.round(a * 0.95)}</b> نبضة/دقيقة` + (v.length < 5 ? ' <small>(أقل من 5 قراءات)</small>' : '')); } else { o('vt2a', ''); o('vt2', ''); }
