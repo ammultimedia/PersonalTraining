@@ -131,7 +131,7 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 #glist .btn{min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap}
 .soonx{font-style:normal;font-size:13px;color:var(--mute);background:var(--paper);border-radius:8px;padding:2px 10px}
 .chs h2{text-align:center;font-size:clamp(24px,3vw,30px)}.chs .note{text-align:center;max-width:62ch;margin-inline:auto}
-.chdl{display:flex;justify-content:center;margin:0 0 16px}.chdl .btn{font-family:inherit;cursor:pointer}
+.chdl{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 16px}.dlsoon{margin:0;font-size:13px;color:var(--muted,#5A7088);text-align:center}.chdl .btn{font-family:inherit;cursor:pointer}
 @media (max-width:820px){.gtabs{grid-template-columns:1fr}}
 @media (max-width:560px){.grp{padding-inline-start:14px}.hero h1{padding-top:46px}.ln>button{grid-template-columns:42px 1fr 28px;gap:10px}.ln .nm{width:42px;height:42px;font-size:17px}.body .links{padding-inline-start:14px}}
 .finbox{border-inline-start-color:var(--teal);margin-top:16px}.finbox .cfi{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
@@ -149,7 +149,7 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 <main><div class="wrap">
 <section class="cfbox" id="cfbox"></section>
 <section class="groups" id="groups"></section>
-<section class="panel chs"><h2>ملخصات الفصول</h2><p class="note">كل فصل فيه <b>الملخص</b> (ملف PDF للمذاكرة) و<b>الاختبار</b> التدريبي. فصول الكتاب الأصلي غير موجودة في الموقع؛ ارجعي لنسختك من الكتاب.</p><div class="chdl"><button class="btn hw" type="button" id="dlopen">تنزيل ملخصات الفصول</button></div><div class="lanes" id="lanes"></div></section>
+<section class="panel chs"><h2>ملخصات الفصول</h2><p class="note">كل فصل فيه <b>الملخص</b> (ملف PDF للمذاكرة) و<b>الاختبار</b> التدريبي. فصول الكتاب الأصلي غير موجودة في الموقع؛ ارجعي لنسختك من الكتاب.</p><div class="chdl"><button class="btn hw" type="button" id="dlopen" disabled aria-describedby="dlsoon" style="opacity:.55;cursor:not-allowed">تنزيل ملخصات الفصول</button><p class="dlsoon" id="dlsoon">يتاح تنزيل كل الملخصات دفعة واحدة بعد اكتمال ملخصات المنهج كاملاً.</p></div><div class="lanes" id="lanes"></div></section>
 <section class="cfbox finbox" id="finbox"><div class="cfi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 3.5L16 11H5"/></svg></div><div class="cft"><h2>الاختبار النهائي: خط النهاية</h2><p>بعد الفصول: دليل الدراسة الرسمي من NASM مرتبًا بالعربية حسب مجالات الاختبار الستة، مع بطاقات مراجعة واختبار تجريبي من 120 سؤالًا بأوزان الاختبار.</p></div><div class="links"><a class="btn quiz" href="final/index.html">افتحي الدليل والاختبار</a><a class="btn" href="final/دليل الاختبار النهائي - المجالات والفصول.pdf" download>نسخة الطباعة PDF</a></div></section>
 <footer>للدراسة الشخصية فقط. نتائج الاختبارات تُحفظ في متصفح كل جهاز. آخر تحديث: <span id="upd"></span></footer>
 <dialog class="dl" id="dl" aria-labelledby="dlt">
