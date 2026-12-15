@@ -37,6 +37,11 @@ body,.panel,.tool,.ln,.btn{transition:background-color .4s ease,color .4s ease,b
 .go .p2{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
 /* track */
 .track{margin-top:34px}
+.curp{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:8px 22px;border-radius:16px;background:#FF7348;color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(255,115,72,.35)}.curp b{font-size:15px}.curp span{font-size:13px;color:#fff;opacity:.95}.curp:hover{background:#F2603A}.curp:focus-visible{outline:3px solid #fff;outline-offset:3px}.stcur{display:flex;justify-content:center;margin:16px 0 22px}
+.stn{display:flex;gap:5px;direction:rtl}.stn i{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.28)}.stn i.on{background:#fff}.stn i.cur{background:#FF7348;box-shadow:0 0 0 2px #fff;height:16px;margin-top:-2px}
+.tlabels{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:14px}.tlabels b{font-size:17px}.tlabels .pc{opacity:.85;margin-inline-start:6px}
+.ring{display:none;margin-top:26px;align-items:center;justify-content:center;gap:18px;text-align:start}.ring svg{flex:none}.ring .rt b{display:block;font-size:16px}.ring .rt span{display:block;font-size:14px;opacity:.9;margin-top:4px}
+@media (max-width:600px){.track{display:none}.ring{display:flex;flex-direction:column;gap:12px;text-align:center;margin-bottom:24px}}
 .trk{position:relative;height:58px;border-radius:30px;background:#E55A3A;padding:9px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .trk::before{content:"";position:absolute;inset:9px;border-radius:22px;background:repeating-linear-gradient(to left,rgba(255,255,255,.55) 0 2px,transparent 2px calc(100%/23))}
 .fill{position:absolute;top:9px;bottom:9px;right:9px;border-radius:22px;background:linear-gradient(to left,#FFE07A,#FFC23D);box-shadow:0 0 0 2px rgba(255,255,255,.5);width:0;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
@@ -140,11 +145,13 @@ dialog.dl::backdrop{background:rgba(15,35,55,.45)}
 <header class="hero"><button class="theme" id="theme" type="button"></button><div class="wrap">
 <h1>دراسة شهادة المدرب الشخصي</h1>
 <p>ملخصات الفصول واختباراتها ومراجعاتها في مكان واحد، على الآيباد والجوال والكمبيوتر.</p>
-<div class="go" id="go"></div>
+<div class="go" id="go" style="display:none"></div>
 <div class="track" aria-label="التقدم في المنهج">
- <div class="trk"><div class="fill" id="fill"></div><div class="runner num" id="runner"></div></div>
- <div class="tlabels"><span>البداية: الفصل 1</span><span id="tcount"></span><span>خط النهاية: الفصل 23</span></div>
+ <div class="stn" id="stn"></div>
+ <div class="tlabels"><span>الفصل 1</span><span id="tcount"></span><span>الفصل 23</span></div>
+ <div class="stcur" id="stcur"></div>
 </div>
+<div class="ring" id="ring" aria-hidden="true"></div>
 </div></header>
 <main><div class="wrap">
 <section class="cfbox" id="cfbox"></section>
@@ -220,6 +227,7 @@ const btn=([l,h,k])=>`<a class="btn${k?' '+k:''}" href="${h}">${l}</a>`;
 const ready=CH.filter(c=>c.parts),last=ready[ready.length-1];
 document.getElementById('upd').textContent=UPDATED;
 document.getElementById('go').innerHTML=`<a class="p1" href="#ch${last.n}">تابعي من الفصل ${last.n}</a>`;
+document.getElementById('stcur').innerHTML=`<a class="curp" href="#ch${last.n}"><b>الفصل الحالي: ${last.n}</b><span>${last.t}</span></a>`;
 document.getElementById('tcount').innerHTML=`<b class="num">${ready.length}</b> من 23 فصلًا جاهزة`;
 document.getElementById('cfbox').innerHTML=`<div class="cfi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg></div><div class="cft"><h2>${CLIENT.t}</h2><p>${CLIENT.d}</p></div><div class="links">${CLIENT.links.map(btn).join('')}</div>`;
 const item=x=>`<li><div><b>${x.t}</b><span>${x.d}</span></div>${x.links.length?`<div class="links">${x.links.map(btn).join('')}</div>`:'<em class="soonx">قريبًا</em>'}</li>`;
@@ -232,9 +240,12 @@ tabs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(cur===i){cur=-1;p.classLi
 document.getElementById('lanes').innerHTML=CH.map(c=>{const r=!!c.parts;return `<div class="ln${r?'':' soon'}${c===last?' last open':''}" id="ch${c.n}"><button aria-expanded="${c===last}" ${r?'':'disabled'}><span class="nm">${c.n}</span><h3>${c.t}${c===last?'<span class="badge" style="display:inline">الأحدث</span>':''}<span>${c.e}</span></h3><span class="chev" aria-hidden="true">⌄</span></button>${r?`<div class="body"><div><div class="grp"><div><h4>الملخص</h4><div class="links">${c.parts.map(btn).join('')}</div></div><div><h4>الاختبار</h4><div class="links">${c.quiz?btn(['اختبار الفصل',c.quiz,'quiz']):'<span class="muted">يُضاف قريبًا</span>'}</div></div>${(c.extra||[]).length?`<div><h4>إضافات</h4><div class="links">${c.extra.map(btn).join('')}</div></div>`:''}</div></div></div>`:''}</div>`}).join('');
 document.querySelectorAll('.ln:not(.soon)>button').forEach(b=>b.onclick=()=>{const l=b.parentElement;l.classList.toggle('open');b.setAttribute('aria-expanded',l.classList.contains('open'))});
 const openHash=()=>{const m=location.hash.match(/^#ch(\d+)$/);if(!m)return;const l=document.getElementById('ch'+m[1]);if(!l||l.classList.contains('soon'))return;l.classList.add('open');const b=l.querySelector('button');b&&b.setAttribute('aria-expanded','true');setTimeout(()=>l.scrollIntoView({block:'start'}),60)};openHash();addEventListener('hashchange',openHash);
-// one orchestrated moment: the runner glides to the latest chapter
-const pct=ready.length/23*100;
-requestAnimationFrame(()=>setTimeout(()=>{document.getElementById('fill').style.width=`calc(${pct}% - 18px*${pct/100})`;const r=document.getElementById('runner');r.textContent=last.n;r.style.right=`calc(9px + (100% - 18px)*${pct/100})`},250));
+// progress: stations (wide screens) and ring (phones)
+const pct=Math.round(ready.length/23*100),nx=CH.find(c=>!c.parts);
+document.getElementById('stn').innerHTML=CH.map(c=>`<i class="${c===last?'cur':c.parts?'on':''}" title="الفصل ${c.n}"></i>`).join('');
+document.getElementById('tcount').innerHTML=`<b class="num">${ready.length}</b> من 23 فصلاً جاهزة<span class="pc">· <span class="num" dir="ltr">${pct}%</span> من المنهج</span>`;
+const C=2*Math.PI*50;
+document.getElementById('ring').innerHTML=`<svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="50" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="12"/><circle cx="64" cy="64" r="50" fill="none" stroke="#FF7348" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 64 64)"/><text x="64" y="64" text-anchor="middle" fill="#fff" font-size="26" font-weight="700" font-family="Source Sans 3,sans-serif" direction="ltr">${ready.length}/23</text><text x="64" y="86" text-anchor="middle" fill="#fff" font-size="15" font-family="Source Sans 3,sans-serif" opacity=".9">${pct}%</text></svg><a class="curp" href="#ch${last.n}"><b>الفصل الحالي: ${last.n}</b><span>${last.t}</span></a>`;
 
 // ===== download chapters as one zip (stored, no compression: PDFs are already compressed) =====
 (()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
