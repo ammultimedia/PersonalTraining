@@ -4,6 +4,7 @@
 @page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}.pp{display:inline-block}
 body{margin:0;font:11pt/1.8 "Noto Naskh Arabic","Source Sans 3",serif;color:#1d2433;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1{color:#0d3b6b;font-size:20pt;margin:0}.sub{color:#5b6472;margin:2px 0 8px;font-size:10pt;border-bottom:1.5px solid #1d2433;padding-bottom:10px}
+p:has(+table),p:has(+ul),p:has(+ol),p:has(+figure),p:has(+blockquote),li:has(>ul),li:has(>ol){break-after:avoid}li:has(>ul),li:has(>ol),tr{break-inside:avoid}h4{break-after:avoid}
 h2{color:#0d3b6b;font-size:17pt;margin:16px 0 8px;break-after:avoid}h3{color:#0d3b6b;font-size:15pt;margin:12px 0 6px;break-after:avoid}.cmp h3,h3.warn{color:#8c2f25}
 .blk{break-inside:avoid}.blk:has(h2.pb),.blk:has(h3.pb){break-before:page}h4{color:#0d3b6b;font-size:13pt;margin:10px 0 4px;border-bottom:1px solid #c9d3df;padding-bottom:2px;break-after:avoid}h3.pb{font-size:16pt;border-bottom:2px solid #0d3b6b;padding-bottom:4px}.blk.big{break-inside:auto}.blk.big h3{break-after:avoid}.blk.big li,.blk.big p{break-inside:avoid}table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10pt;break-inside:avoid}
 th{background:#0d3b6b;color:#fff;text-align:start;padding:6px 10px}td{border:1px solid #d5dbe3;padding:5px 10px;vertical-align:top}tr:nth-child(even) td{background:#f4f6f9}
